@@ -1,0 +1,2457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MPPSC Healthcare Manager Academy | Powered by Health Admin Hub</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans Devanagari', 'sans-serif'],
+          },
+          colors: {
+            medTeal: {
+              50: '#f0f9fa',
+              100: '#d8f0f3',
+              600: '#16697a',
+              700: '#0F4C5C',
+              800: '#0b3a47',
+              900: '#072730',
+            },
+            mppscNavy: {
+              800: '#1E3A8A',
+              900: '#172554',
+            },
+            saffron: {
+              50: '#fffbeb',
+              100: '#fef3c7',
+              500: '#f59e0b',
+              600: '#D97706',
+              700: '#b45309',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans Devanagari', sans-serif;
+      background-color: #f4f7f9;
+    }
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    @keyframes pulseRing {
+      0% { transform: scale(0.95); opacity: 0.9; }
+      70% { transform: scale(1.35); opacity: 0; }
+      100% { transform: scale(1.35); opacity: 0; }
+    }
+    .live-dot::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 9999px;
+      background-color: #ef4444;
+      animation: pulseRing 1.6s infinite;
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-medTeal-700 selection:text-white">
+  <!-- Main Application Wrapper -->
+  <div id="app" class="min-h-screen flex flex-col"></div>
+
+  <!-- Non-blocking Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-20 md:bottom-6 right-4 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+
+  <script>
+    // =========================================================================
+    // 1. BILINGUAL DICTIONARY & DOMAIN DATA (MPPSC ASSISTANT HEALTHCARE MANAGER)
+    // =========================================================================
+    const UI_STRINGS = {
+      brandPowered: { en: "Powered by Health Admin Hub", hi: "हेल्थ एडमिन हब द्वारा संचालित" },
+      brandTitle: { en: "MPPSC Healthcare Manager Academy", hi: "MPPSC हेल्थकेयर मैनेजर अकादमी" },
+      tagline: { en: "Learn. Practice. Perform. Succeed.", hi: "सीखें। अभ्यास करें। प्रदर्शन करें। सफल हों।" },
+      welcomeTag: { en: "WELCOME TO HEALTH ADMIN HUB", hi: "हेल्थ एडमिन हब में आपका स्वागत है" },
+      namaste: { en: "Namaste, Aspirant! 👋", hi: "नमस्ते, अभ्यर्थी! 👋" },
+      crackTitle: { en: "Let's crack MPPSC!", hi: "आइए MPPSC क्रैक करें!" },
+      examSubtitle: { en: "Assistant Healthcare Manager Examination Preparation", hi: "सहायक स्वास्थ्य प्रबंधक (Assistant Healthcare Manager) परीक्षा तैयारी" },
+      overallProgress: { en: "Overall Syllabus Completion", hi: "समग्र पाठ्यक्रम पूर्णता" },
+      upcomingLive: { en: "Upcoming Live Lecture", hi: "आगामी लाइव व्याख्यान" },
+      joinLive: { en: "Join Live Class", hi: "लाइव क्लास जुड़ें" },
+      modules: {
+        dashboard: { en: "Home Dashboard", hi: "होम डैशबोर्ड" },
+        syllabus: { en: "01. Study Material & Syllabus", hi: "01. अध्ययन सामग्री और पाठ्यक्रम" },
+        live: { en: "02. Live Interactive Classes", hi: "02. लाइव इंटरैक्टिव कक्षाएं" },
+        recorded: { en: "03. Recorded Lecture Library", hi: "03. रिकॉर्डेड लेक्चर लाइब्रेरी" },
+        mock: { en: "04. Weekly Test Series & Mocks", hi: "04. साप्ताहिक टेस्ट सीरीज़ और मॉक टेस्ट" },
+        pyq: { en: "05. Previous Papers & Analysis", hi: "05. पिछले वर्ष के प्रश्न पत्र और विश्लेषण" },
+        ai: { en: "06. AI Healthcare Exam Chatbot", hi: "06. AI हेल्थकेयर परीक्षा चैटबॉट" },
+        analytics: { en: "07. Performance Analytics", hi: "07. प्रदर्शन विश्लेषण (Analytics)" },
+        notifications: { en: "08. Notifications & Updates", hi: "08. सूचनाएं और MPPSC अपडेट" },
+        community: { en: "09. Student Community", hi: "09. छात्र समुदाय (Community)" },
+        subscription: { en: "10. Subscription & Account", hi: "10. सब्सक्रिप्शन और छात्र खाता" }
+      }
+    };
+
+    const SUBJECTS_DATA = [
+      {
+        id: "hosp-admin",
+        code: "UNIT-01",
+        titleEn: "Healthcare & Hospital Administration",
+        titleHi: "स्वास्थ्य सेवा एवं अस्पताल प्रशासन",
+        descEn: "Study of hospital organisation, planning, principles of management, departmental coordination, and healthcare governance.",
+        descHi: "अस्पताल संगठन, योजना, प्रबंधन के सिद्धांत, विभागीय समन्वय और स्वास्थ्य सेवा शासन का अध्ययन।",
+        faculty: "Dr. Arvind Kulkarni (MHA, AIIMS)",
+        progress: 78,
+        videosCount: 18,
+        notesCount: 12,
+        mcqsCount: 150,
+        pyqCount: 45,
+        sampleNotesEn: "1. Hospital Organizational Structure: Governing Board -> Medical Director / CEO -> Clinical, Nursing & Supportive Services.\n2. Fayol's 14 Principles applied to Hospital Management (Unity of Command is critical in Emergency & OT).\n3. Hospital Planning Norms: 1 bed per 1,000 population benchmark; 60–85 sq.m floor area per bed in tertiary hospitals.",
+        sampleNotesHi: "1. अस्पताल संगठनात्मक संरचना: शासी बोर्ड -> चिकित्सा निदेशक / सीईओ -> नैदानिक, नर्सिंग और सहायक सेवाएं।\n2. अस्पताल प्रबंधन में फेयोल के 14 सिद्धांत (आपातकालीन और ओटी में आदेश की एकता अत्यंत महत्वपूर्ण है)।\n3. अस्पताल योजना मानदंड: प्रति 1,000 जनसंख्या पर 1 बिस्तर; तृतीयक अस्पतालों में प्रति बिस्तर 60-85 वर्ग मीटर क्षेत्र।"
+      },
+      {
+        id: "hosp-ops",
+        code: "UNIT-02",
+        titleEn: "Hospital Operations Management",
+        titleHi: "अस्पताल संचालन प्रबंधन (Hospital Operations)",
+        descEn: "Management of OPD, IPD, Emergency & Trauma, Operation Theatre (OT), CSSD, Dietary, Laundry, and Biomedical Waste.",
+        descHi: "ओपीडी, आईपीडी, आपातकालीन और ट्रॉमा, ऑपरेशन थिएटर (OT), CSSD, आहार, लॉन्ड्री और बायोमेडिकल कचरा प्रबंधन।",
+        faculty: "Dr. Neha Sharma (MD Hospital Admin)",
+        progress: 65,
+        videosCount: 16,
+        notesCount: 10,
+        mcqsCount: 140,
+        pyqCount: 38,
+        sampleNotesEn: "1. OPD Flow Optimization: Registration -> Triage -> Consultation -> Diagnostics -> Pharmacy (Target waiting time < 30 mins).\n2. CSSD Zones: Unclean/Receiving Zone -> Clean/Assembly & Sterilization Zone -> Sterile Storage Zone (Unidirectional flow).\n3. BMW Rules 2016: Yellow (Anatomical/Soiled), Red (Recyclable contaminated plastics), White (Sharps), Blue (Glassware).",
+        sampleNotesHi: "1. ओपीडी प्रवाह अनुकूलन: पंजीकरण -> ट्राइएज -> परामर्श -> डायग्नोस्टिक्स -> फार्मेसी (लक्ष्य प्रतीक्षा समय < 30 मिनट)।\n2. CSSD ज़ोन: अस्वच्छ ज़ोन -> स्वच्छ/असेंबली ज़ोन -> स्टेरिल स्टोरेज ज़ोन (एकदिशीय प्रवाह)।\n3. बायोमेडिकल वेस्ट नियम 2016: पीला (संक्रमित), लाल (रीसायकल प्लास्टिक), सफेद (नुकीले उपकरण), नीला (कांच)।"
+      },
+      {
+        id: "public-health",
+        code: "UNIT-03",
+        titleEn: "Public Health & Community Health",
+        titleHi: "लोक स्वास्थ्य एवं सामुदायिक स्वास्थ्य",
+        descEn: "National Health Mission (NHM), Ayushman Bharat, epidemiology, disease surveillance, and Madhya Pradesh health indicators.",
+        descHi: "राष्ट्रीय स्वास्थ्य मिशन (NHM), आयुष्मान भारत, महामारी विज्ञान, रोग निगरानी और मध्य प्रदेश के स्वास्थ्य संकेतक।",
+        faculty: "Dr. Rajeshwar Tiwari (MD Community Med)",
+        progress: 82,
+        videosCount: 20,
+        notesCount: 14,
+        mcqsCount: 180,
+        pyqCount: 52,
+        sampleNotesEn: "1. Levels of Prevention: Primordial, Primary (Immunization), Secondary (Early Diagnosis & Treatment), Tertiary (Rehabilitation).\n2. Ayushman Bharat PM-JAY: ₹5 Lakh cover per family per year for secondary and tertiary hospitalization.\n3. Key Indicators: IMR, MMR, TFR, Crude Birth Rate, and Epidemiological Triad (Agent, Host, Environment).",
+        sampleNotesHi: "1. रोकथाम के स्तर: आद्य (Primordial), प्राथमिक (टीकाकरण), द्वितीयक (शीघ्र निदान), तृतीयक (पुनर्वास)।\n2. आयुष्मान भारत PM-JAY: द्वितीयक और तृतीयक अस्पताल में भर्ती के लिए प्रति परिवार प्रति वर्ष ₹5 लाख का कवरेज।\n3. प्रमुख संकेतक: शिशु मृत्यु दर (IMR), मातृ मृत्यु दर (MMR), और महामारी विज्ञान त्रय (एजेंट, होस्ट, पर्यावरण)।"
+      },
+      {
+        id: "health-econ",
+        code: "UNIT-04",
+        titleEn: "Health Economics & Financial Management",
+        titleHi: "स्वास्थ्य अर्थशास्त्र एवं वित्तीय प्रबंधन",
+        descEn: "Healthcare financing, hospital budgeting, cost-benefit & cost-effectiveness analysis, DRGs, and health insurance.",
+        descHi: "स्वास्थ्य सेवा वित्तपोषण, अस्पताल बजट, लागत-लाभ और लागत-प्रभावशीलता विश्लेषण, DRG और स्वास्थ्य बीमा।",
+        faculty: "Prof. Sanjay Deshmukh (MBA Healthcare Finance)",
+        progress: 50,
+        videosCount: 12,
+        notesCount: 8,
+        mcqsCount: 110,
+        pyqCount: 28,
+        sampleNotesEn: "1. Economic Evaluation Types: CMA (Cost-Minimization), CEA (Cost-Effectiveness in natural units), CUA (Cost-Utility in QALYs/DALYs), CBA (Cost-Benefit in monetary terms).\n2. Hospital Costing: Fixed Costs (Building, MRI) vs Variable Costs (Consumables, Drugs); Break-Even Point analysis.",
+        sampleNotesHi: "1. आर्थिक मूल्यांकन के प्रकार: CMA (लागत-न्यूनतमकरण), CEA (लागत-प्रभावशीलता), CUA (QALY/DALY में लागत-उपयोगिता), CBA (मौद्रिक लाभ विश्लेषण)।\n2. अस्पताल लागत: स्थिर लागत (भवन, एमआरआई) बनाम परिवर्तनीय लागत (दवाइयां, उपभोग्य वस्तुएं)।"
+      },
+      {
+        id: "quality-mgmt",
+        code: "UNIT-05",
+        titleEn: "Hospital Quality Management (NABH & JCI)",
+        titleHi: "अस्पताल गुणवत्ता प्रबंधन (NABH एवं JCI)",
+        descEn: "NABH accreditation standards, patient safety goals, clinical audits, infection control (HIC), and Six Sigma/Lean in healthcare.",
+        descHi: "NABH मान्यता मानक, रोगी सुरक्षा लक्ष्य, क्लिनिकल ऑडिट, संक्रमण नियंत्रण (HIC) और स्वास्थ्य सेवा में सिक्स सिग्मा/लीन।",
+        faculty: "Dr. Meenakshi Joshi (NABH Principal Assessor)",
+        progress: 88,
+        videosCount: 15,
+        notesCount: 11,
+        mcqsCount: 160,
+        pyqCount: 44,
+        sampleNotesEn: "1. NABH 5th/6th Edition Structure: 10 Chapters divided into Patient-Centered Standards (AAC, COP, MOM, PRE, HIC) and Organization-Centered Standards (CQI, ROM, FMS, HRM, IMS).\n2. International Patient Safety Goals (IPSG): Correct patient ID, Effective communication, High-alert medications, Safe surgery checklist, Hand hygiene, Fall reduction.",
+        sampleNotesHi: "1. NABH मानक संरचना: 10 अध्याय — रोगी-केंद्रित मानक (AAC, COP, MOM, PRE, HIC) और संगठन-केंद्रित मानक (CQI, ROM, FMS, HRM, IMS)।\n2. अंतर्राष्ट्रीय रोगी सुरक्षा लक्ष्य (IPSG): सही रोगी पहचान, प्रभावी संचार, उच्च-अलर्ट दवाएं, सुरक्षित सर्जरी चेकलिस्ट, हाथ की स्वच्छता।"
+      },
+      {
+        id: "hrm",
+        code: "UNIT-06",
+        titleEn: "Human Resource Management in Healthcare",
+        titleHi: "स्वास्थ्य सेवा में मानव संसाधन प्रबंधन (HRM)",
+        descEn: "Medical & nursing staffing norms, credentialing & privileging, shift scheduling, burnout prevention, and leadership.",
+        descHi: "चिकित्सा एवं नर्सिंग स्टाफिंग मानदंड, क्रेडेंशियलिंग और विशेषाधिकार, शिफ्ट शेड्यूलिंग और नेतृत्व।",
+        faculty: "Dr. Vivek Patwardhan (PhD HRM)",
+        progress: 60,
+        videosCount: 11,
+        notesCount: 9,
+        mcqsCount: 100,
+        pyqCount: 25,
+        sampleNotesEn: "1. Nurse-to-Patient Ratios (INC/NABH): ICU (Ventilator) = 1:1, High Dependency Unit = 1:2, General Ward = 1:6.\n2. Credentialing & Privileging: Verifying qualifications/registration of doctors and granting specific clinical privileges.",
+        sampleNotesHi: "1. नर्स-से-रोगी अनुपात (INC/NABH): ICU (वेंटिलेटर) = 1:1, HDU = 1:2, जनरल वार्ड = 1:6।\n2. क्रेडेंशियलिंग और विशेषाधिकार: डॉक्टरों की योग्यता/पंजीकरण का सत्यापन और विशिष्ट नैदानिक विशेषाधिकार प्रदान करना।"
+      },
+      {
+        id: "laws-ethics",
+        code: "UNIT-07",
+        titleEn: "Health Laws & Medical Ethics",
+        titleHi: "स्वास्थ्य कानून एवं चिकित्सा नैतिकता",
+        descEn: "Clinical Establishments Act, Consumer Protection Act, PCPNDT Act, MTP Act, Organ Transplantation Act, and informed consent.",
+        descHi: "क्लिनिकल एस्टैब्लिशमेंट एक्ट, उपभोक्ता संरक्षण अधिनियम, PCPNDT एक्ट, MTP एक्ट, अंग प्रत्यारोपण अधिनियम और सूचित सहमति।",
+        faculty: "Adv. & Dr. Prerna Saxena (Medico-Legal Expert)",
+        progress: 70,
+        videosCount: 14,
+        notesCount: 10,
+        mcqsCount: 130,
+        pyqCount: 40,
+        sampleNotesEn: "1. Four Pillars of Bioethics: Autonomy, Beneficence, Non-Maleficence, and Justice.\n2. Key Indian Acts: Clinical Establishments Act 2010, PCPNDT Act 1994, Transplantation of Human Organs Act 1994, CPA 2019 (Medical Negligence).",
+        sampleNotesHi: "1. बायोएथिक्स के चार स्तंभ: स्वायत्तता (Autonomy), परोपकार (Beneficence), अहिंसा (Non-Maleficence), और न्याय (Justice)।\n2. प्रमुख भारतीय अधिनियम: क्लिनिकल एस्टैब्लिशमेंट एक्ट 2010, PCPNDT एक्ट 1994, मानव अंग प्रत्यारोपण अधिनियम 1994।"
+      },
+      {
+        id: "hmis",
+        code: "UNIT-08",
+        titleEn: "Healthcare Information Systems (HMIS)",
+        titleHi: "हेल्थकेयर सूचना प्रणाली (HMIS & Digital Health)",
+        descEn: "Electronic Health Records (EHR/EMR), Ayushman Bharat Digital Mission (ABDM), HL7/ICD-10 coding, and telemedicine.",
+        descHi: "इलेक्ट्रॉनिक स्वास्थ्य रिकॉर्ड (EHR/EMR), आयुष्मान भारत डिजिटल मिशन (ABDM), HL7/ICD-10 कोडिंग और टेलीमेडिसिन।",
+        faculty: "Dr. Arvind Kulkarni (MHA, AIIMS)",
+        progress: 55,
+        videosCount: 10,
+        notesCount: 7,
+        mcqsCount: 95,
+        pyqCount: 22,
+        sampleNotesEn: "1. ABDM Components: ABHA ID (14-digit health ID), Healthcare Professionals Registry (HPR), Health Facility Registry (HFR), Unified Health Interface (UHI).\n2. Interoperability Standards: HL7 FHIR, DICOM (Medical Imaging), ICD-10/11 (Disease Classification).",
+        sampleNotesHi: "1. ABDM घटक: ABHA ID (14-अंकीय स्वास्थ्य आईडी), हेल्थकेयर प्रोफेशनल्स रजिस्ट्री (HPR), हेल्थ फैसिलिटी रजिस्ट्री (HFR)।\n2. इंटरऑपरेबिलिटी मानक: HL7 FHIR, DICOM (मेडिकल इमेजिंग), ICD-10/11 (रोग वर्गीकरण)।"
+      },
+      {
+        id: "research-stats",
+        code: "UNIT-09",
+        titleEn: "Research Methodology & Biostatistics",
+        titleHi: "अनुसंधान पद्धति एवं जैव-सांख्यिकी",
+        descEn: "Study designs (RCT, Cohort, Case-Control), sampling methods, sensitivity/specificity, p-value, and hospital indicators.",
+        descHi: "अध्ययन डिजाइन (RCT, कोहोर्ट, केस-कंट्रोल), सैंपलिंग विधियां, संवेदनशीलता/विशिष्टता, p-मान और अस्पताल संकेतक।",
+        faculty: "Dr. Rajeshwar Tiwari (MD Community Med)",
+        progress: 45,
+        videosCount: 12,
+        notesCount: 8,
+        mcqsCount: 105,
+        pyqCount: 30,
+        sampleNotesEn: "1. Hospital Utilization Indices: Bed Occupancy Rate (BOR) = (Inpatient days / Available bed days) × 100; Average Length of Stay (ALOS).\n2. Diagnostic Test Metrics: Sensitivity = TP / (TP + FN); Specificity = TN / (TN + FP).",
+        sampleNotesHi: "1. अस्पताल उपयोग सूचकांक: बेड ऑक्यूपेंसी रेट (BOR) = (इनपेशेंट दिन / उपलब्ध बेड दिन) × 100; औसत ठहराव अवधि (ALOS)।\n2. नैदानिक परीक्षण मेट्रिक्स: संवेदनशीलता = TP / (TP + FN); विशिष्टता = TN / (TN + FP)।"
+      },
+      {
+        id: "mp-gk",
+        code: "UNIT-10",
+        titleEn: "General Studies & MP Health Scenario",
+        titleHi: "सामान्य अध्ययन एवं मध्य प्रदेश स्वास्थ्य परिदृश्य",
+        descEn: "MP state health schemes (Deendayal Antyodaya Upchar Yojana, Janani Suraksha), MP geography, polity, and ICT.",
+        descHi: "मध्य प्रदेश की राज्य स्वास्थ्य योजनाएं (दीनदयाल अंत्योदय उपचार योजना, जननी सुरक्षा), म.प्र. भूगोल, राजव्यवस्था और ICT।",
+        faculty: "Prof. Rakesh Verma (MPPSC GS Specialist)",
+        progress: 72,
+        videosCount: 22,
+        notesCount: 15,
+        mcqsCount: 200,
+        pyqCount: 60,
+        sampleNotesEn: "1. MP State Health Initiatives: Deendayal Mobile Hospital Scheme, Sickle Cell Anemia Mission in tribal districts of MP, KayaKalp Awards.\n2. MP Administrative Structure: 10 Divisions, 55 Districts; State Health Society & Rogi Kalyan Samiti (RKS) governance.",
+        sampleNotesHi: "1. म.प्र. राज्य स्वास्थ्य पहल: दीनदयाल चलित अस्पताल योजना, आदिवासी जिलों में सिकल सेल एनीमिया मिशन, कायाकल्प पुरस्कार।\n2. म.प्र. प्रशासनिक संरचना: 10 संभाग, 55 जिले; राज्य स्वास्थ्य समिति और रोगी कल्याण समिति (RKS) शासन।"
+      }
+    ];
+
+    const FACULTY_TEAM = [
+      { id: 1, name: "Dr. Arvind Kulkarni", qual: "MHA (AIIMS New Delhi), MBBS", subjectEn: "Hospital Administration & HMIS", subjectHi: "अस्पताल प्रशासन एवं HMIS", exp: "14+ Years", status: "LIVE NOW", nextSession: "Hospital Organizational Design & Governance" },
+      { id: 2, name: "Dr. Meenakshi Joshi", qual: "MD, NABH Principal Assessor", subjectEn: "Hospital Quality Management (NABH/JCI)", subjectHi: "अस्पताल गुणवत्ता प्रबंधन (NABH/JCI)", exp: "12+ Years", status: "Tomorrow 6:00 PM", nextSession: "NABH 6th Ed. Patient Safety Standards" },
+      { id: 3, name: "Dr. Neha Sharma", qual: "MD Hospital Administration", subjectEn: "Hospital Operations (OPD/IPD/OT)", subjectHi: "अस्पताल संचालन प्रबंधन", exp: "10+ Years", status: "Wed 7:30 PM", nextSession: "OT Utilization & CSSD Workflow" },
+      { id: 4, name: "Dr. Rajeshwar Tiwari", qual: "MD Community Medicine", subjectEn: "Public Health & Biostatistics", subjectHi: "लोक स्वास्थ्य एवं जैव-सांख्यिकी", exp: "15+ Years", status: "Thu 6:00 PM", nextSession: "NHM & Epidemiological Indicators" },
+      { id: 5, name: "Prof. Sanjay Deshmukh", qual: "MBA Healthcare Finance, CA (Inter)", subjectEn: "Health Economics & Budgeting", subjectHi: "स्वास्थ्य अर्थशास्त्र एवं बजट", exp: "11+ Years", status: "Fri 7:00 PM", nextSession: "DRG Pricing & Hospital Costing" },
+      { id: 6, name: "Adv. Dr. Prerna Saxena", qual: "MBBS, LL.M (Medical Law)", subjectEn: "Health Laws & Medical Ethics", subjectHi: "स्वास्थ्य कानून एवं चिकित्सा नैतिकता", exp: "9+ Years", status: "Sat 11:00 AM", nextSession: "Clinical Establishments Act & CPA" },
+      { id: 7, name: "Prof. Rakesh Verma", qual: "M.A., MPPSC Interviewee", subjectEn: "MP General Studies & Health Schemes", subjectHi: "म.प्र. सामान्य अध्ययन एवं योजनाएं", exp: "13+ Years", status: "Sun 10:00 AM", nextSession: "MP Health Budget & Rogi Kalyan Samiti" }
+    ];
+
+    const RECORDED_LECTURES = [
+      { id: "rec1", subjectId: "hosp-admin", titleEn: "L-01: Evolution of Modern Hospitals & Classification", titleHi: "L-01: आधुनिक अस्पतालों का विकास और वर्गीकरण", faculty: "Dr. Arvind Kulkarni", duration: "48:20", watchedPercent: 100 },
+      { id: "rec2", subjectId: "quality-mgmt", titleEn: "L-04: NABH 10 Chapters & Patient Safety Goals (IPSG)", titleHi: "L-04: NABH के 10 अध्याय और रोगी सुरक्षा लक्ष्य", faculty: "Dr. Meenakshi Joshi", duration: "54:15", watchedPercent: 68 },
+      { id: "rec3", subjectId: "hosp-ops", titleEn: "L-07: Biomedical Waste Management Rules 2016 Color Coding", titleHi: "L-07: बायोमेडिकल वेस्ट नियम 2016 कलर कोडिंग", faculty: "Dr. Neha Sharma", duration: "41:10", watchedPercent: 35 },
+      { id: "rec4", subjectId: "public-health", titleEn: "L-03: Ayushman Bharat PM-JAY & HWC Architecture", titleHi: "L-03: आयुष्मान भारत PM-JAY और हेल्थ एंड वेलनेस सेंटर", faculty: "Dr. Rajeshwar Tiwari", duration: "52:00", watchedPercent: 0 },
+      { id: "rec5", subjectId: "health-econ", titleEn: "L-02: Cost-Effectiveness vs Cost-Utility Analysis (QALY)", titleHi: "L-02: लागत-प्रभावशीलता बनाम लागत-उपयोगिता विश्लेषण", faculty: "Prof. Sanjay Deshmukh", duration: "46:40", watchedPercent: 0 }
+    ];
+
+    const MOCK_QUESTIONS = [
+      {
+        id: 1,
+        subjectEn: "Hospital Quality Management",
+        subjectHi: "अस्पताल गुणवत्ता प्रबंधन",
+        qEn: "Which of the following is a 'Patient-Centered Standard' chapter under NABH accreditation standards?",
+        qHi: "NABH मान्यता मानकों के तहत निम्नलिखित में से कौन सा 'रोगी-केंद्रित मानक' (Patient-Centered Standard) अध्याय है?",
+        optionsEn: [
+          "Continuous Quality Improvement (CQI)",
+          "Access, Assessment and Continuity of Care (AAC)",
+          "Facility Management and Safety (FMS)",
+          "Human Resource Management (HRM)"
+        ],
+        optionsHi: [
+          "निरंतर गुणवत्ता सुधार (CQI)",
+          "देखभाल की पहुंच, मूल्यांकन और निरंतरता (AAC)",
+          "सुविधा प्रबंधन और सुरक्षा (FMS)",
+          "मानव संसाधन प्रबंधन (HRM)"
+        ],
+        correct: 1,
+        expEn: "AAC (Access, Assessment and Continuity of Care), COP, MOM, PRE, and HIC are Patient-Centered chapters, whereas CQI, ROM, FMS, HRM, and IMS are Organization-Centered chapters.",
+        expHi: "AAC (देखभाल की पहुंच, मूल्यांकन और निरंतरता), COP, MOM, PRE और HIC रोगी-केंद्रित अध्याय हैं, जबकि CQI, ROM, FMS, HRM और IMS संगठन-केंद्रित अध्याय हैं।"
+      },
+      {
+        id: 2,
+        subjectEn: "Hospital Operations",
+        subjectHi: "अस्पताल संचालन प्रबंधन",
+        qEn: "As per Biomedical Waste Management Rules 2016, discarded blood bags and human anatomical waste must be disposed of in which color-coded bag?",
+        qHi: "बायोमेडिकल वेस्ट प्रबंधन नियम 2016 के अनुसार, बेकार रक्त बैग और मानव शारीरिक कचरे को किस रंग के बैग में निपटाया जाना चाहिए?",
+        optionsEn: [
+          "Red non-chlorinated plastic bag",
+          "Yellow non-chlorinated plastic bag",
+          "White translucent puncture-proof container",
+          "Blue cardboard box"
+        ],
+        optionsHi: [
+          "लाल गैर-क्लोरिनेटेड प्लास्टिक बैग",
+          "पीला गैर-क्लोरिनेटेड प्लास्टिक बैग",
+          "सफेद पारदर्शी पंचर-प्रूफ कंटेनर",
+          "नीला कार्डबोर्ड बॉक्स"
+        ],
+        correct: 1,
+        expEn: "Yellow bags are designated for human anatomical waste, animal waste, soiled waste, expired/discarded medicines, and discarded blood bags for incineration/deep burial.",
+        expHi: "पीले बैग मानव शारीरिक कचरे, दूषित कचरे, समाप्त दवाओं और बेकार रक्त बैग के भस्मीकरण (incineration) के लिए निर्धारित हैं।"
+      },
+      {
+        id: 3,
+        subjectEn: "Research & Biostatistics",
+        subjectHi: "अनुसंधान एवं जैव-सांख्यिकी",
+        qEn: "A 200-bedded district hospital recorded 5,400 inpatient service days in a 30-day month. What is the Bed Occupancy Rate (BOR)?",
+        qHi: "एक 200 बिस्तरों वाले जिला अस्पताल में 30 दिनों के महीने में 5,400 इनपेशेंट सेवा दिन दर्ज किए गए। बेड ऑक्यूपेंसी रेट (BOR) क्या है?",
+        optionsEn: [
+          "80%",
+          "85%",
+          "90%",
+          "95%"
+        ],
+        optionsHi: [
+          "80%",
+          "85%",
+          "90%",
+          "95%"
+        ],
+        correct: 2,
+        expEn: "Available bed days = 200 beds × 30 days = 6,000 bed days. BOR = (5,400 / 6,000) × 100 = 90%. Ideal hospital BOR is typically 80–85%.",
+        expHi: "उपलब्ध बेड दिन = 200 बेड × 30 दिन = 6,000 बेड दिन। BOR = (5,400 / 6,000) × 100 = 90%।"
+      },
+      {
+        id: 4,
+        subjectEn: "Health Economics",
+        subjectHi: "स्वास्थ्य अर्थशास्त्र",
+        qEn: "Which economic evaluation method measures health outcomes in Quality-Adjusted Life Years (QALYs) or Disability-Adjusted Life Years (DALYs)?",
+        qHi: "कौन सी आर्थिक मूल्यांकन पद्धति स्वास्थ्य परिणामों को गुणवत्ता-समायोजित जीवन वर्षों (QALYs) या DALYs में मापती है?",
+        optionsEn: [
+          "Cost-Minimization Analysis (CMA)",
+          "Cost-Effectiveness Analysis (CEA)",
+          "Cost-Utility Analysis (CUA)",
+          "Cost-Benefit Analysis (CBA)"
+        ],
+        optionsHi: [
+          "लागत-न्यूनतमकरण विश्लेषण (CMA)",
+          "लागत-प्रभावशीलता विश्लेषण (CEA)",
+          "लागत-उपयोगिता विश्लेषण (CUA)",
+          "लागत-लाभ विश्लेषण (CBA)"
+        ],
+        correct: 2,
+        expEn: "Cost-Utility Analysis (CUA) compares costs in monetary units with outcomes measured in QALYs gained or DALYs averted.",
+        expHi: "लागत-उपयोगिता विश्लेषण (CUA) मौद्रिक इकाइयों में लागत की तुलना प्राप्त QALYs या टाले गए DALYs में मापे गए परिणामों से करता है।"
+      },
+      {
+        id: 5,
+        subjectEn: "MP Health & Public Health",
+        subjectHi: "म.प्र. स्वास्थ्य एवं लोक स्वास्थ्य",
+        qEn: "Under the Rogi Kalyan Samiti (RKS) model pioneered in Madhya Pradesh, what is the primary objective of the committee?",
+        qHi: "मध्य प्रदेश में शुरू किए गए रोगी कल्याण समिति (RKS) मॉडल के तहत समिति का प्राथमिक उद्देश्य क्या है?",
+        optionsEn: [
+          "Only procurement of surgical instruments",
+          "Decentralized hospital management, patient welfare, and user-charge utilization",
+          "Conducting medical entrance examinations",
+          "Regulating private pharmaceutical companies"
+        ],
+        optionsHi: [
+          "केवल सर्जिकल उपकरणों की खरीद",
+          "विकेंद्रीकृत अस्पताल प्रबंधन, रोगी कल्याण और उपयोगकर्ता-शुल्क का उपयोग",
+          "चिकित्सा प्रवेश परीक्षा आयोजित करना",
+          "निजी दवा कंपनियों को विनियमित करना"
+        ],
+        correct: 1,
+        expEn: "Rogi Kalyan Samiti (Patient Welfare Committee), first piloted in Indore (MP), is a registered society acting as a trustee to manage public hospital affairs and ensure patient-centric facilities.",
+        expHi: "रोगी कल्याण समिति, जिसे सबसे पहले इंदौर (म.प्र.) में शुरू किया गया था, सार्वजनिक अस्पताल के मामलों के प्रबंधन और रोगी-केंद्रित सुविधाएं सुनिश्चित करने वाली एक पंजीकृत समिति है।"
+      }
+    ];
+
+    const WEEKLY_SCHEDULE = [
+      { dayEn: "Monday", dayHi: "सोमवार", actEn: "New Topic-Wise MCQ Test (30 Qs)", actHi: "नया विषय-वार MCQ टेस्ट (30 प्रश्न)", badge: "Test" },
+      { dayEn: "Tuesday", dayHi: "मंगलवार", actEn: "Subject Practice & Bilingual Notes Revision", actHi: "विषय अभ्यास और द्विभाषी नोट्स रिवीजन", badge: "Practice" },
+      { dayEn: "Wednesday", dayHi: "बुधवार", actEn: "Specialist Faculty Live Doubt Session", actHi: "विशेषज्ञ फैकल्टी लाइव डाउट सेशन", badge: "Live" },
+      { dayEn: "Thursday", dayHi: "गुरुवार", actEn: "Previous-Year-Pattern Questions (PYQ)", actHi: "पिछले वर्ष के पैटर्न आधारित प्रश्न (PYQ)", badge: "PYQ" },
+      { dayEn: "Friday", dayHi: "शुक्रवार", actEn: "Cumulative Weekly Revision Test", actHi: "संचयी साप्ताहिक रिवीजन टेस्ट", badge: "Revision" },
+      { dayEn: "Saturday", dayHi: "शनिवार", actEn: "Full-Length MPPSC Mock Simulation (150 Qs)", actHi: "पूर्ण-लंबाई MPPSC मॉक परीक्षा (150 प्रश्न)", badge: "Full Mock" },
+      { dayEn: "Sunday", dayHi: "रविवार", actEn: "All-India Leaderboard & Paper Discussion", actHi: "अखिल भारतीय लीडरबोर्ड और पेपर चर्चा", badge: "Analysis" }
+    ];
+
+    const LEADERBOARD_DATA = [
+      { rank: 1, name: "Dr. Shreya Chouhan", city: "Indore, MP", score: "276 / 300", accuracy: "94.2%" },
+      { rank: 2, name: "Rahul Malviya", city: "Bhopal, MP", score: "268 / 300", accuracy: "91.5%" },
+      { rank: 3, name: "Ankita Patidar", city: "Jabalpur, MP", score: "261 / 300", accuracy: "89.8%" },
+      { rank: 4, name: "You (Aspirant)", city: "Gwalior, MP", score: "254 / 300", accuracy: "87.4%", isUser: true },
+      { rank: 5, name: "Dr. Siddharth Jain", city: "Ujjain, MP", score: "249 / 300", accuracy: "85.0%" }
+    ];
+
+    const ROADMAP_PHASES = [
+      {
+        phase: "Phase 1",
+        title: "Core Learning Application",
+        items: ["Student registration & OTP login", "Bilingual interface (हिन्दी + English)", "10-subject modules & PDF notes", "Recorded lectures & ₹11,000 Razorpay checkout", "Admin & Faculty dashboard"]
+      },
+      {
+        phase: "Phase 2",
+        title: "Coaching & Assessment",
+        items: ["Live lecture integration (Zoom SDK)", "Weekly Mon–Sun test series", "Full-length CBT mock exams (+3 / -1)", "Previous-year question bank & PYQ analysis", "Leaderboard & 7-faculty role management"]
+      },
+      {
+        phase: "Phase 3",
+        title: "Intelligent Learning",
+        items: ["Health Admin AI Chatbot (5 modes)", "AI-based MCQ & revision generation", "Personalised study plans", "Weakness & accuracy diagnosis", "Advanced performance analytics"]
+      }
+    ];
+
+    const TECH_STACK_ROWS = [
+      { comp: "Android / iOS App", tech: "Flutter", security: "Device/session controls & app integrity" },
+      { comp: "Web & Admin Panel", tech: "React / Next.js + Tailwind", security: "Role-based access (Super, Faculty, Test Admin)" },
+      { comp: "Backend & Database", tech: "Node.js or Django + PostgreSQL", security: "Encrypted student records & payment verification" },
+      { comp: "Video & Live Classes", tech: "Protected Cloud Stream + Zoom SDK", security: "Anti-piracy streaming & restricted PDFs" },
+      { comp: "Payments & AI Chatbot", tech: "Razorpay + Gemini / LLM Knowledge Base", security: "Webhook signature check & cited course sources" }
+    ];
+
+    // =========================================================================
+    // 2. APPLICATION STATE
+    // =========================================================================
+    const state = {
+      lang: "both", // 'hi' | 'en' | 'both'
+      appMode: "student", // 'student' | 'admin'
+      activeStudentTab: "dashboard",
+      showBlueprintSection: true,
+      activeAdminTab: "overview",
+      adminRole: "Super Admin",
+      subscriptionActive: true,
+      selectedValidity: "12 months + examination extension",
+      showCheckoutModal: false,
+      selectedSubjectModal: null,
+      bookmarkedSubjects: ["hosp-admin", "quality-mgmt"],
+      personalNotes: {
+        "hosp-admin": "Remember: Fayol's 14 principles + Hospital bed norms (1 per 1000 pop). Revise before Saturday mock.",
+        "quality-mgmt": "NABH 5 Patient-Centered vs 5 Organization-Centered chapters."
+      },
+      // Section 12 Development Preferences
+      devPrefs: {
+        platform: "Android app + Website + Admin panel",
+        validity: "12 months + examination extension",
+        paymentMode: "Both options",
+        branding: "MPPSC Healthcare Manager Academy (Powered by Health Admin Hub)",
+        submittedAt: null
+      },
+      // Live Class Modal State
+      liveClassModalOpen: false,
+      liveChatMessages: [
+        { sender: "Dr. Arvind Kulkarni (Faculty)", text: "Welcome Aspirants! Today we cover Hospital Organizational Structure & Medical Audit.", isFaculty: true },
+        { sender: "Priya Verma (Bhopal)", text: "Sir, is Clinical Audit part of CQI chapter in NABH?", isFaculty: false },
+        { sender: "Dr. Arvind Kulkarni (Faculty)", text: "Yes Priya! Standard CQI.3 specifically covers clinical audits in NABH.", isFaculty: true }
+      ],
+      // Recorded Lecture State
+      activeVideo: RECORDED_LECTURES[1],
+      videoLang: "Both (Hindi + English Subtitles)",
+      videoSpeed: "1.25x",
+      isPlayingVideo: false,
+      // CBT Mock Test State
+      cbtStarted: false,
+      cbtSubmitted: false,
+      cbtCurrentQ: 0,
+      cbtAnswers: {},
+      cbtNegativeMarking: true,
+      cbtSecondsLeft: 600,
+      // AI Chatbot State
+      aiMode: "Ask AI",
+      aiLoading: false,
+      aiMessages: [
+        {
+          role: "user",
+          text: "NABH के मुख्य उद्देश्य क्या हैं?"
+        },
+        {
+          role: "assistant",
+          text: "NABH (National Accreditation Board for Hospitals & Healthcare Providers) का मुख्य उद्देश्य अस्पतालों में गुणवत्ता, रोगी सुरक्षा और बेहतर healthcare services को बढ़ावा देना है।\n\nमुख्य बिंदु (Key Objectives):\n1. Patient Safety (रोगी सुरक्षा — IPSG मानकों का पालन)\n2. Quality Improvement (निरंतर गुणवत्ता सुधार - CQI)\n3. Standardised Healthcare Practices (मानकीकृत चिकित्सा प्रक्रियाएं)\n4. Continuous Monitoring & Clinical Audits (निरंतर निगरानी)\n5. Patient Satisfaction & Rights (रोगी संतुष्टि एवं अधिकार)\n\n📚 Verified Source: Unit-05 Notes by Dr. Meenakshi Joshi (NABH Principal Assessor)",
+          verified: true
+        }
+      ],
+      // Community Posts
+      communityPosts: [
+        {
+          id: 1,
+          author: "Dr. Meenakshi Joshi (Faculty)",
+          role: "Specialist Faculty",
+          time: "2 hours ago",
+          titleEn: "Important Update: NABH 6th Edition Key Changes for MPPSC Exam",
+          titleHi: "महत्वपूर्ण अपडेट: MPPSC परीक्षा के लिए NABH 6th संस्करण के प्रमुख बदलाव",
+          body: "Aspirants, please download the updated Unit-05 bilingual PDF note. Pay special attention to Medication Management (MOM) and Hospital Infection Control (HIC) indicators.",
+          likes: 42,
+          replies: [
+            { author: "Rohit Sharma", text: "Thank you Ma'am! Downloaded the Hindi + English PDF." }
+          ]
+        },
+        {
+          id: 2,
+          author: "Sneha Dubey (Indore)",
+          role: "MPPSC Aspirant",
+          time: "5 hours ago",
+          titleEn: "How to memorize MP State Health Indicators (IMR, MMR) quickly?",
+          titleHi: "म.प्र. राज्य स्वास्थ्य संकेतक (IMR, MMR) जल्दी कैसे याद रखें?",
+          body: "Can anyone share a short mnemonic or comparison chart between National (SRS) and Madhya Pradesh health indicators?",
+          likes: 19,
+          replies: [
+            { author: "Dr. Rajeshwar Tiwari (Faculty)", text: "Check Unit-03 Revision Note Page 4 — I have added a side-by-side India vs MP SRS comparison table!" }
+          ]
+        }
+      ],
+      // Admin Dynamic Data
+      adminStudents: [
+        { id: "HAH-1041", name: "Ankita Patidar", city: "Jabalpur", date: "10 Dec 2026", amount: "₹11,000", status: "Active", validity: "12M + Exam Ext" },
+        { id: "HAH-1042", name: "Rahul Malviya", city: "Bhopal", date: "11 Dec 2026", amount: "₹11,000", status: "Active", validity: "12M + Exam Ext" },
+        { id: "HAH-1043", name: "Dr. Shreya Chouhan", city: "Indore", date: "12 Dec 2026", amount: "₹11,000", status: "Active", validity: "12M + Exam Ext" },
+        { id: "HAH-1044", name: "Vikramaditya Singh", city: "Gwalior", date: "14 Dec 2026", amount: "₹11,000", status: "Active", validity: "12M + Exam Ext" },
+        { id: "HAH-1045", name: "Pooja Tiwari", city: "Rewa", date: "15 Dec 2026", amount: "₹11,000", status: "Active", validity: "12M + Exam Ext" }
+      ],
+      adminQuestions: [...MOCK_QUESTIONS]
+    };
+
+    // =========================================================================
+    // 3. HELPER FUNCTIONS (BILINGUAL RENDERER, TOASTS, GEMINI AI)
+    // =========================================================================
+    function bi(en, hi, inline = false) {
+      if (state.lang === "en") return escapeHtml(en);
+      if (state.lang === "hi") return escapeHtml(hi);
+      if (inline) {
+        return `${escapeHtml(hi)} <span class="text-slate-400 font-normal">(${escapeHtml(en)})</span>`;
+      }
+      return `<span class="block">${escapeHtml(hi)}</span><span class="block text-[0.88em] opacity-85 font-normal">${escapeHtml(en)}</span>`;
+    }
+
+    function escapeHtml(str) {
+      if (!str) return "";
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function showToast(message, type = "success") {
+      const container = document.getElementById("toast-container");
+      const toast = document.createElement("div");
+      const bg = type === "success" ? "bg-emerald-700" : type === "warn" ? "bg-amber-600" : "bg-medTeal-800";
+      toast.className = `${bg} text-white px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2.5 pointer-events-auto transition-all duration-300 transform translate-y-2 opacity-0`;
+      toast.innerHTML = `<span>${type === "success" ? "✓" : "ℹ"}</span><span>${escapeHtml(message)}</span>`;
+      container.appendChild(toast);
+      requestAnimationFrame(() => {
+        toast.classList.remove("translate-y-2", "opacity-0");
+      });
+      setTimeout(() => {
+        toast.classList.add("opacity-0", "translate-y-2");
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    async function callGeminiAssistant(userPrompt, mode) {
+      const apiKey = ""; // Runtime-provided API key
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+      const langInstruction =
+        state.lang === "hi"
+          ? "Respond primarily in clear Hindi (Devanagari) with key English medical/management terms in brackets."
+          : state.lang === "en"
+          ? "Respond clearly in English tailored for MPPSC Assistant Healthcare Manager aspirants."
+          : "Respond in Bilingual format (Hindi explanation followed by English key points/terminology).";
+
+      const systemPrompt = `You are 'Health Admin AI Assistant', the official AI Tutor for 'MPPSC Healthcare Manager Academy' powered by Health Admin Hub.
+Current Mode: ${mode}.
+${langInstruction}
+Rules:
+- Ground explanations in Hospital Administration, Hospital Operations (OPD/IPD/OT/CSSD/BMW), Public Health (NHM, Ayushman Bharat, MP Health Schemes), Health Economics, NABH/JCI Quality Standards, HRM, Health Laws, HMIS, and Biostatistics.
+- Clearly distinguish Verified Faculty Curriculum Reference from AI-generated practice elaboration.
+- Keep responses well-structured with bullet points and concise exam-ready takeaways.`;
+
+      const payload = {
+        contents: [{ parts: [{ text: userPrompt }] }],
+        systemInstruction: { parts: [{ text: systemPrompt }] }
+      };
+
+      const delays = [1000, 2000, 4000];
+      for (let attempt = 0; attempt <= delays.length; attempt++) {
+        try {
+          const response = await fetch(apiUrl, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          if (!response.ok) throw new Error("API unavailable");
+          const data = await response.json();
+          const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (text) return text;
+          throw new Error("Empty response");
+        } catch (err) {
+          if (attempt < delays.length) {
+            await new Promise((r) => setTimeout(r, delays[attempt]));
+          } else {
+            return getOfflineFallbackAI(userPrompt, mode);
+          }
+        }
+      }
+    }
+
+    function getOfflineFallbackAI(prompt, mode) {
+      if (mode === "MCQ Generator") {
+        return `📝 **MPPSC Practice MCQ (Generated)**\n\n**प्रश्न / Q:** अस्पताल में बायोमेडिकल वेस्ट (BMW) के नुकीले उपकरणों (Sharps जैसे सुई, ब्लेड) के निपटान के लिए किस कंटेनर का उपयोग किया जाता है?\nWhich container is used for disposal of sharp biomedical waste (needles, blades) in a hospital?\n\nA) Yellow Non-Chlorinated Bag\nB) Red Recyclable Bag\nC) White Translucent Puncture-Proof Container ✅\nD) Black General Waste Bag\n\n**व्याख्या / Explanation:** BMW Rules 2016 के अनुसार, सुई, स्केलपेल और ब्लेड को सफेद पारदर्शी पंचर-प्रूफ कंटेनर (White Puncture-Proof Container) में रखा जाता है।\n\n📚 *Source Reference: Unit-02 Hospital Operations Notes (Dr. Neha Sharma)*`;
+      }
+      return `💡 **Health Admin AI (${mode})**\n\n**विषय विश्लेषण / Topic Summary:**\n"${prompt}" — MPPSC Assistant Healthcare Manager परीक्षा के दृष्टिकोण से यह एक अत्यंत महत्वपूर्ण अवधारणा है।\n\n• **प्रमुख बिंदु 1 (Hospital Management):** रोगी-केंद्रित देखभाल (Patient-Centered Care), मानक संचालन प्रक्रियाएं (SOPs), और संसाधनों का कुशल उपयोग अस्पताल प्रशासन के आधार हैं।\n• **प्रमुख बिंदु 2 (NABH & Quality):** गुणवत्ता सुधार (CQI) और संक्रमण नियंत्रण (HIC) के लिए नियमित क्लिनिकल ऑडिट आवश्यक है।\n• **परीक्षा टिप (Exam Tip):** MPPSC परीक्षा में अक्सर NABH अध्यायों, BMW कलर कोडिंग और राष्ट्रीय स्वास्थ्य मिशन (NHM) के संकेतकों से सीधे प्रश्न पूछे जाते हैं।\n\n📚 *Verified Course Reference: Health Admin Hub Faculty Knowledge Base*`;
+    }
+
+    // =========================================================================
+    // 4. CBT TIMER LOOP
+    // =========================================================================
+    setInterval(() => {
+      if (state.appMode === "student" && state.activeStudentTab === "mock" && state.cbtStarted && !state.cbtSubmitted) {
+        if (state.cbtSecondsLeft > 0) {
+          state.cbtSecondsLeft--;
+          const timerEl = document.getElementById("cbt-timer-display");
+          if (timerEl) {
+            const mins = String(Math.floor(state.cbtSecondsLeft / 60)).padStart(2, "0");
+            const secs = String(state.cbtSecondsLeft % 60).padStart(2, "0");
+            timerEl.textContent = `${mins}:${secs}`;
+          }
+        } else {
+          state.cbtSubmitted = true;
+          render();
+        }
+      }
+    }, 1000);
+
+    // =========================================================================
+    // 5. TOP HEADER, COURSE BLUEPRINT & PREFERENCES (SECTION 12)
+    // =========================================================================
+    function renderTopHeader() {
+      return `
+        <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+          <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
+            <!-- Brand Identity -->
+            <div onclick="returnToOverview()" class="flex items-center gap-3 cursor-pointer">
+              <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-medTeal-700 to-mppscNavy-800 text-white flex items-center justify-center shadow-md shrink-0">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
+                </svg>
+              </div>
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-saffron-100 text-saffron-700">
+                    ${bi(UI_STRINGS.brandPowered.en, UI_STRINGS.brandPowered.hi, true)}
+                  </span>
+                  <span class="hidden sm:inline-block text-[11px] font-semibold text-medTeal-700">
+                    ${bi(UI_STRINGS.tagline.en, UI_STRINGS.tagline.hi, true)}
+                  </span>
+                </div>
+                <h1 class="text-sm sm:text-lg font-extrabold text-slate-900 leading-tight mt-0.5">
+                  ${bi(UI_STRINGS.brandTitle.en, UI_STRINGS.brandTitle.hi, true)}
+                </h1>
+              </div>
+            </div>
+
+            <!-- Global Controls -->
+            <div class="flex items-center flex-wrap gap-2 sm:gap-3">
+              <!-- Bilingual Switcher -->
+              <div class="bg-slate-100 p-1 rounded-xl border border-slate-200 flex items-center text-xs font-semibold" role="group" aria-label="Language Switcher">
+                <button onclick="setLanguage('hi')" class="px-2.5 py-1.5 rounded-lg transition ${state.lang === 'hi' ? 'bg-saffron-600 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900'}">
+                  हिन्दी
+                </button>
+                <button onclick="setLanguage('en')" class="px-2.5 py-1.5 rounded-lg transition ${state.lang === 'en' ? 'bg-medTeal-700 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900'}">
+                  English
+                </button>
+                <button onclick="setLanguage('both')" class="px-2.5 py-1.5 rounded-lg transition ${state.lang === 'both' ? 'bg-mppscNavy-800 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900'}">
+                  Both
+                </button>
+              </div>
+
+              <!-- Student Portal vs Admin & Faculty Web Portal -->
+              <div class="bg-slate-100 p-1 rounded-xl border border-slate-200 flex items-center text-xs font-semibold">
+                <button onclick="setAppMode('student')" class="px-2.5 sm:px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 ${state.appMode === 'student' ? 'bg-white text-medTeal-800 shadow-sm border border-slate-200/70' : 'text-slate-600 hover:text-slate-900'}">
+                  <span>🎓</span>
+                  <span class="hidden sm:inline">${state.lang === 'hi' ? 'छात्र पोर्टल' : 'Student Portal'}</span>
+                </button>
+                <button onclick="setAppMode('admin')" class="px-2.5 sm:px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 ${state.appMode === 'admin' ? 'bg-white text-mppscNavy-800 shadow-sm border border-slate-200/70' : 'text-slate-600 hover:text-slate-900'}">
+                  <span>⚙️</span>
+                  <span class="hidden sm:inline">${state.lang === 'hi' ? 'एडमिन पैनल' : 'Admin & Faculty'}</span>
+                </button>
+              </div>
+
+              <!-- ₹11,000 Complete Course Badge -->
+              <button onclick="openCheckoutModal()" class="px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition shadow-sm ${state.subscriptionActive ? 'bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100' : 'bg-saffron-600 text-white hover:bg-saffron-700'}">
+                <span class="w-2 h-2 rounded-full ${state.subscriptionActive ? 'bg-emerald-500' : 'bg-white'}"></span>
+                <span>${state.subscriptionActive ? '₹11,000 Full Course Active' : 'Unlock ₹11,000 Course'}</span>
+              </button>
+            </div>
+          </div>
+        </header>
+      `;
+    }
+
+    function renderCourseBlueprintSection() {
+      if (!state.showBlueprintSection) return "";
+      const p = state.devPrefs;
+
+      return `
+        <section class="max-w-7xl w-full mx-auto px-3 sm:px-6 pt-5 space-y-5">
+          <!-- Hero Offer Card -->
+          <div class="rounded-3xl bg-gradient-to-br from-mppscNavy-900 via-medTeal-800 to-medTeal-700 text-white p-6 sm:p-9 shadow-lg border border-medTeal-700/50 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <div class="lg:col-span-7 space-y-4">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-saffron-500/20 border border-saffron-400/40 text-amber-200 text-xs font-bold">
+                <span>🏥</span>
+                <span>${bi("Complete Bilingual Exam Preparation Portal", "संपूर्ण द्विभाषी परीक्षा तैयारी पोर्टल", true)}</span>
+              </div>
+              <h2 class="text-2xl sm:text-4xl font-extrabold leading-tight tracking-tight">
+                ${bi("MPPSC Assistant Healthcare Manager Academy", "MPPSC सहायक स्वास्थ्य प्रबंधक अकादमी", true)}
+              </h2>
+              <p class="text-sm sm:text-base text-teal-100 leading-relaxed max-w-2xl">
+                ${bi(
+                  "Integrated coaching platform by Health Admin Hub combining 10 healthcare management subjects, 7 specialist faculty members, weekly CBT mock tests (+3 / -1 marking), bilingual Hindi & English notes, and a 5-mode AI Healthcare Exam Chatbot.",
+                  "हेल्थ एडमिन हब द्वारा संचालित एकीकृत कोचिंग प्लेटफॉर्म — 10 स्वास्थ्य प्रबंधन विषय, 7 विशेषज्ञ फैकल्टी, साप्ताहिक CBT मॉक टेस्ट (+3 / -1 अंकन), द्विभाषी नोट्स और 5-मोड AI चैटबॉट।"
+                )}
+              </p>
+              <div class="flex flex-wrap items-center gap-3 pt-1">
+                <button onclick="enterClassroom('dashboard')" class="px-6 py-3.5 rounded-xl bg-saffron-600 hover:bg-saffron-500 text-white font-extrabold text-sm shadow-md transition">
+                  ${bi("Open Student Portal →", "छात्र पोर्टल खोलें →", true)}
+                </button>
+                <button onclick="enterClassroom('mock')" class="px-5 py-3.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/25 text-white font-bold text-sm transition">
+                  ${bi("Start Weekly Mock Test", "साप्ताहिक मॉक टेस्ट शुरू करें", true)}
+                </button>
+                <button onclick="setAppMode('admin')" class="px-4 py-3.5 rounded-xl bg-mppscNavy-800/80 hover:bg-mppscNavy-800 border border-white/15 text-blue-100 font-bold text-xs transition">
+                  Admin & Faculty Portal
+                </button>
+              </div>
+            </div>
+
+            <!-- ₹11,000 Complete Course Subscription Card -->
+            <div class="lg:col-span-5 bg-white text-slate-900 rounded-2xl p-5 sm:p-6 shadow-xl border border-slate-100 space-y-4">
+              <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <div>
+                  <span class="text-[11px] font-extrabold uppercase tracking-wider text-medTeal-700">Complete Course Subscription</span>
+                  <h3 class="text-base font-extrabold text-slate-900">MPPSC Healthcare Manager</h3>
+                </div>
+                <span class="px-2.5 py-1 rounded-lg bg-saffron-100 text-saffron-700 text-xs font-extrabold">Hindi + English</span>
+              </div>
+              <div class="flex items-baseline gap-2">
+                <span class="text-3xl sm:text-4xl font-extrabold text-mppscNavy-900">₹11,000</span>
+                <span class="text-xs font-semibold text-slate-500">Complete Examination Programme</span>
+              </div>
+              <ul class="text-xs text-slate-700 space-y-2">
+                <li>✓ Live Classes & 7 Specialist Faculty Sessions</li>
+                <li>✓ Recorded Lecture Library & Bilingual PDF Notes</li>
+                <li>✓ Weekly Mock Tests, PYQ Practice & Leaderboard</li>
+                <li>✓ Health Admin AI Chatbot (5 Study Modes)</li>
+              </ul>
+              <div class="flex items-center gap-2 pt-1">
+                <button onclick="openCheckoutModal()" class="flex-1 py-3 rounded-xl bg-medTeal-700 hover:bg-medTeal-800 text-white font-extrabold text-xs sm:text-sm shadow transition">
+                  Enroll / Manage Plan (₹11,000)
+                </button>
+                <button onclick="dismissBlueprintSection()" class="px-3.5 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition">
+                  Hide Blueprint
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3-Phase Roadmap + Tech Stack & Security Summary -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <!-- 3-Phase Development Roadmap -->
+            <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+              <div class="flex items-center justify-between">
+                <h3 class="text-base font-extrabold text-slate-900">3-Phase Development Roadmap</h3>
+                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-medTeal-50 text-medTeal-800">Phased Delivery</span>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                ${ROADMAP_PHASES.map((ph, i) => `
+                  <div class="p-3.5 rounded-xl border border-slate-200/90 bg-slate-50/70 space-y-2">
+                    <div class="flex items-center justify-between">
+                      <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded bg-mppscNavy-800 text-white">${ph.phase}</span>
+                      <span class="text-xs font-bold text-slate-400">0${i + 1}</span>
+                    </div>
+                    <h4 class="text-xs font-extrabold text-slate-900">${escapeHtml(ph.title)}</h4>
+                    <ul class="text-[11px] text-slate-600 space-y-1">
+                      ${ph.items.map(it => `<li>• ${escapeHtml(it)}</li>`).join("")}
+                    </ul>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+
+            <!-- Technology Stack & Security Summary -->
+            <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+              <h3 class="text-base font-extrabold text-slate-900">Recommended Tech Stack & Security</h3>
+              <div class="divide-y divide-slate-100 text-xs">
+                ${TECH_STACK_ROWS.map(r => `
+                  <div class="py-2 flex items-start justify-between gap-2">
+                    <div>
+                      <div class="font-bold text-slate-900">${escapeHtml(r.comp)}</div>
+                      <div class="text-[11px] text-slate-500">${escapeHtml(r.security)}</div>
+                    </div>
+                    <span class="px-2 py-0.5 rounded-md bg-medTeal-50 text-medTeal-800 font-bold text-[11px] shrink-0">${escapeHtml(r.tech)}</span>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+          </div>
+
+          <!-- Section 12: Finalise App Development Preferences -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
+              <div>
+                <span class="text-[11px] font-extrabold uppercase tracking-wider text-saffron-600">Section 12 • Development Plan Configuration</span>
+                <h3 class="text-base sm:text-lg font-extrabold text-slate-900">Finalise App & Website Development Preferences</h3>
+              </div>
+              <span class="text-[11px] font-semibold text-medTeal-800 bg-medTeal-50 px-3 py-1 rounded-full">
+                Recommended: Android + Website + Admin Panel
+              </span>
+            </div>
+
+            <form onsubmit="handleDevPrefsSubmit(event)" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
+              <!-- 1. Platform -->
+              <div class="space-y-1.5">
+                <label class="block font-extrabold text-slate-800">1. Target Platform</label>
+                ${["Android application only", "Android app + Website + Admin panel", "Android + iOS + Website"].map(opt => `
+                  <label class="flex items-center gap-2 p-2 rounded-xl border cursor-pointer ${p.platform === opt ? 'border-medTeal-700 bg-medTeal-50/60 font-bold' : 'border-slate-200'}">
+                    <input type="radio" name="prefPlatform" ${p.platform === opt ? 'checked' : ''} onchange="updateDevPref('platform', '${opt}')" />
+                    <span>${opt}</span>
+                  </label>
+                `).join("")}
+              </div>
+
+              <!-- 2. Course Validity -->
+              <div class="space-y-1.5">
+                <label class="block font-extrabold text-slate-800">2. Course Validity</label>
+                ${["6 months", "12 months", "Until the upcoming examination", "12 months + examination extension"].map(opt => `
+                  <label class="flex items-center gap-2 p-2 rounded-xl border cursor-pointer ${p.validity === opt ? 'border-medTeal-700 bg-medTeal-50/60 font-bold' : 'border-slate-200'}">
+                    <input type="radio" name="prefValidity" ${p.validity === opt ? 'checked' : ''} onchange="updateDevPref('validity', '${opt}')" />
+                    <span>${opt}</span>
+                  </label>
+                `).join("")}
+              </div>
+
+              <!-- 3. ₹11,000 Payment Collection -->
+              <div class="space-y-1.5">
+                <label class="block font-extrabold text-slate-800">3. ₹11,000 Fee Collection</label>
+                ${["One-time full payment", "Installment facility", "Both options"].map(opt => `
+                  <label class="flex items-center gap-2 p-2 rounded-xl border cursor-pointer ${p.paymentMode === opt ? 'border-medTeal-700 bg-medTeal-50/60 font-bold' : 'border-slate-200'}">
+                    <input type="radio" name="prefPayment" ${p.paymentMode === opt ? 'checked' : ''} onchange="updateDevPref('paymentMode', '${opt}')" />
+                    <span>${opt}</span>
+                  </label>
+                `).join("")}
+              </div>
+
+              <!-- 4. App Branding -->
+              <div class="space-y-1.5 flex flex-col justify-between">
+                <div class="space-y-1.5">
+                  <label class="block font-extrabold text-slate-800">4. App Branding</label>
+                  ${["Health Admin Hub", "MPPSC Healthcare Manager Academy (Powered by Health Admin Hub)"].map(opt => `
+                    <label class="flex items-center gap-2 p-2 rounded-xl border cursor-pointer ${p.branding === opt ? 'border-medTeal-700 bg-medTeal-50/60 font-bold' : 'border-slate-200'}">
+                      <input type="radio" name="prefBranding" ${p.branding === opt ? 'checked' : ''} onchange="updateDevPref('branding', '${opt}')" />
+                      <span>${opt}</span>
+                    </label>
+                  `).join("")}
+                </div>
+                <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-mppscNavy-800 hover:bg-mppscNavy-900 text-white font-extrabold text-xs shadow transition mt-2">
+                  Submit App Preferences
+                </button>
+              </div>
+            </form>
+
+            <!-- Live Summary Feedback -->
+            <div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div class="text-slate-700">
+                <strong class="text-slate-900">Active Configuration Summary:</strong>
+                ${escapeHtml(p.platform)} • Validity: <strong>${escapeHtml(p.validity)}</strong> • Fee Mode: <strong>${escapeHtml(p.paymentMode)}</strong> • Brand: <strong>${escapeHtml(p.branding)}</strong>
+              </div>
+              ${p.submittedAt ? `<span class="text-emerald-700 font-bold shrink-0">✓ Saved (${escapeHtml(p.submittedAt)})</span>` : `<span class="text-slate-500 shrink-0">Ready to submit</span>`}
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderSiteFooter() {
+      return `
+        <footer class="bg-slate-900 text-slate-300 border-t border-slate-800 mt-auto">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 py-8 grid grid-cols-1 md:grid-cols-3 gap-6 text-xs">
+            <div class="space-y-2">
+              <div class="text-white font-extrabold text-sm">MPPSC Healthcare Manager Academy</div>
+              <p class="text-slate-400 leading-relaxed">
+                Powered by <strong>Health Admin Hub</strong>. Bilingual preparation portal (हिन्दी + English) for MPPSC Assistant Healthcare Manager aspirants with 7 specialist faculty & AI doubt support.
+              </p>
+            </div>
+            <div class="space-y-1.5">
+              <div class="text-white font-bold uppercase tracking-wider text-[11px]">Quick Platform Links</div>
+              <div class="flex flex-wrap gap-x-4 gap-y-1.5 pt-1">
+                <button onclick="enterClassroom('syllabus')" class="hover:text-amber-300">10-Subject Syllabus</button>
+                <button onclick="enterClassroom('live')" class="hover:text-amber-300">7 Specialist Faculty</button>
+                <button onclick="enterClassroom('mock')" class="hover:text-amber-300">CBT Mock Tests</button>
+                <button onclick="enterClassroom('ai')" class="hover:text-amber-300">AI Exam Chatbot</button>
+                <button onclick="setAppMode('admin')" class="hover:text-amber-300">Admin Portal</button>
+              </div>
+            </div>
+            <div class="space-y-1.5 md:text-right">
+              <div class="text-white font-bold uppercase tracking-wider text-[11px]">Complete Course</div>
+              <p class="text-slate-400">Subscription: <strong class="text-amber-300">₹11,000</strong> • Learn. Practice. Perform. Succeed.</p>
+              <button onclick="returnToOverview()" class="inline-block mt-1 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white font-semibold">
+                ↑ Show Blueprint & Overview
+              </button>
+            </div>
+          </div>
+        </footer>
+      `;
+    }
+
+    // =========================================================================
+    // 6. FULL 10-MODULE STUDENT LEARNING PORTAL
+    // =========================================================================
+    function renderStudentLayout() {
+      const navItems = [
+        { id: "dashboard", icon: "🏠", label: UI_STRINGS.modules.dashboard },
+        { id: "syllabus", icon: "📚", label: UI_STRINGS.modules.syllabus },
+        { id: "live", icon: "🔴", label: UI_STRINGS.modules.live },
+        { id: "recorded", icon: "🎬", label: UI_STRINGS.modules.recorded },
+        { id: "mock", icon: "📝", label: UI_STRINGS.modules.mock },
+        { id: "pyq", icon: "📊", label: UI_STRINGS.modules.pyq },
+        { id: "ai", icon: "🤖", label: UI_STRINGS.modules.ai },
+        { id: "analytics", icon: "📈", label: UI_STRINGS.modules.analytics },
+        { id: "notifications", icon: "🔔", label: UI_STRINGS.modules.notifications },
+        { id: "community", icon: "💬", label: UI_STRINGS.modules.community },
+        { id: "subscription", icon: "💳", label: UI_STRINGS.modules.subscription }
+      ];
+
+      return `
+        <div class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 flex flex-col lg:flex-row gap-6 pb-24 lg:pb-8">
+          <!-- Desktop Sidebar (10 Modules) -->
+          <aside class="hidden lg:block w-72 shrink-0">
+            <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-3 sticky top-20">
+              <div class="px-3 py-2 mb-2 border-b border-slate-100 flex items-center justify-between">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Course Modules (10)</span>
+                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-medTeal-50 text-medTeal-700">MPPSC</span>
+              </div>
+              <nav class="space-y-1">
+                ${navItems.map(item => `
+                  <button onclick="setStudentTab('${item.id}')" class="w-full text-left px-3 py-2.5 rounded-xl text-xs font-semibold transition flex items-center gap-2.5 ${state.activeStudentTab === item.id ? 'bg-medTeal-700 text-white shadow-sm' : 'text-slate-700 hover:bg-slate-100'}">
+                    <span class="text-base shrink-0">${item.icon}</span>
+                    <span class="leading-snug">${bi(item.label.en, item.label.hi, true)}</span>
+                  </button>
+                `).join("")}
+              </nav>
+            </div>
+          </aside>
+
+          <!-- Main Student Content Area -->
+          <main class="flex-1 min-w-0">
+            ${renderStudentActiveTab()}
+          </main>
+        </div>
+
+        <!-- Mobile Bottom Navigation -->
+        <nav class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white border-t border-slate-200 px-2 py-1.5 flex justify-around items-center shadow-lg">
+          ${[
+            { id: "dashboard", icon: "🏠", name: "Home" },
+            { id: "syllabus", icon: "📚", name: "Syllabus" },
+            { id: "live", icon: "🔴", name: "Live" },
+            { id: "mock", icon: "📝", name: "Tests" },
+            { id: "ai", icon: "🤖", name: "AI Tutor" }
+          ].map(m => `
+            <button onclick="setStudentTab('${m.id}')" class="flex flex-col items-center justify-center px-2.5 py-1 rounded-xl text-[11px] font-semibold ${state.activeStudentTab === m.id ? 'text-medTeal-700 bg-medTeal-50' : 'text-slate-500'}">
+              <span class="text-lg leading-none mb-0.5">${m.icon}</span>
+              <span>${m.name}</span>
+            </button>
+          `).join("")}
+        </nav>
+      `;
+    }
+
+    function renderStudentActiveTab() {
+      switch (state.activeStudentTab) {
+        case "dashboard": return renderDashboardHome();
+        case "syllabus": return renderSyllabusModule();
+        case "live": return renderLiveClassesModule();
+        case "recorded": return renderRecordedLibraryModule();
+        case "mock": return renderMockTestsModule();
+        case "pyq": return renderPyqModule();
+        case "ai": return renderAiChatbotModule();
+        case "analytics": return renderAnalyticsModule();
+        case "notifications": return renderNotificationsModule();
+        case "community": return renderCommunityModule();
+        case "subscription": return renderSubscriptionModule();
+        default: return renderDashboardHome();
+      }
+    }
+
+    // --- HOME DASHBOARD ---
+    function renderDashboardHome() {
+      const quickCards = [
+        { id: "syllabus", icon: "📚", titleEn: "Study Material", titleHi: "अध्ययन सामग्री", subEn: "All 10 Subjects & Bilingual PDFs", subHi: "सभी 10 विषय और द्विभाषी नोट्स", color: "bg-blue-50 text-blue-700 border-blue-100" },
+        { id: "live", icon: "🎥", titleEn: "Live Classes", titleHi: "लाइव कक्षाएं", subEn: "7 Specialist Faculty Sessions", subHi: "7 विशेषज्ञ फैकल्टी लाइव सत्र", color: "bg-rose-50 text-rose-700 border-rose-100" },
+        { id: "recorded", icon: "▶️", titleEn: "Recorded Classes", titleHi: "रिकॉर्डेड कक्षाएं", subEn: "Watch Anytime (Hindi & English)", subHi: "कभी भी देखें (हिंदी और अंग्रेजी)", color: "bg-indigo-50 text-indigo-700 border-indigo-100" },
+        { id: "mock", icon: "⏱️", titleEn: "Mock Tests", titleHi: "मॉक टेस्ट सीरीज़", subEn: "Weekly CBT Tests & Leaderboard", subHi: "साप्ताहिक टेस्ट और रैंकिंग", color: "bg-amber-50 text-amber-700 border-amber-100" },
+        { id: "pyq", icon: "📄", titleEn: "Previous Papers", titleHi: "पिछले प्रश्न पत्र (PYQ)", subEn: "PYQ Practice & Weightage Analysis", subHi: "PYQ अभ्यास और विश्लेषण", color: "bg-emerald-50 text-emerald-700 border-emerald-100" },
+        { id: "ai", icon: "🤖", titleEn: "AI Doubt Solver", titleHi: "AI डाउट सॉल्वर", subEn: "Ask Questions in Hindi & English", subHi: "हिंदी और अंग्रेजी में प्रश्न पूछें", color: "bg-teal-50 text-teal-700 border-teal-100" }
+      ];
+
+      return `
+        <div class="space-y-6">
+          <div class="rounded-3xl bg-gradient-to-r from-medTeal-800 via-medTeal-700 to-mppscNavy-800 text-white p-5 sm:p-8 shadow-md relative overflow-hidden">
+            <div class="relative z-10 grid grid-cols-1 xl:grid-cols-12 gap-6 items-center">
+              <div class="xl:col-span-7 space-y-2.5">
+                <span class="inline-flex items-center gap-1.5 text-[11px] font-bold tracking-widest uppercase px-3 py-1 rounded-full bg-white/15 text-amber-200 border border-white/20">
+                  ${bi(UI_STRINGS.welcomeTag.en, UI_STRINGS.welcomeTag.hi, true)}
+                </span>
+                <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">
+                  ${bi(UI_STRINGS.namaste.en, UI_STRINGS.namaste.hi)}
+                </h2>
+                <div class="pt-1">
+                  <p class="text-lg sm:text-xl font-bold text-amber-300">
+                    ${bi(UI_STRINGS.crackTitle.en, UI_STRINGS.crackTitle.hi, true)}
+                  </p>
+                  <p class="text-sm text-teal-100 mt-0.5">
+                    ${bi(UI_STRINGS.examSubtitle.en, UI_STRINGS.examSubtitle.hi, true)}
+                  </p>
+                </div>
+              </div>
+
+              <div class="xl:col-span-5 bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-4 sm:p-5 space-y-4">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold uppercase tracking-wider text-teal-100">
+                    ${bi(UI_STRINGS.overallProgress.en, UI_STRINGS.overallProgress.hi, true)}
+                  </span>
+                  <span class="text-lg font-extrabold text-amber-300">68%</span>
+                </div>
+                <div class="w-full h-2.5 bg-white/20 rounded-full overflow-hidden">
+                  <div class="h-full bg-gradient-to-r from-amber-400 to-emerald-400 rounded-full" style="width: 68%"></div>
+                </div>
+                <div class="grid grid-cols-3 gap-2 pt-1 text-center">
+                  <div class="bg-white/10 rounded-xl p-2">
+                    <div class="text-base sm:text-lg font-extrabold">10/10</div>
+                    <div class="text-[11px] text-teal-100">Units Active</div>
+                  </div>
+                  <div class="bg-white/10 rounded-xl p-2">
+                    <div class="text-base sm:text-lg font-extrabold">14</div>
+                    <div class="text-[11px] text-teal-100">${state.lang === 'hi' ? 'मॉक टेस्ट' : 'Mocks Done'}</div>
+                  </div>
+                  <div class="bg-white/10 rounded-xl p-2">
+                    <div class="text-base sm:text-lg font-extrabold text-emerald-300">87.4%</div>
+                    <div class="text-[11px] text-teal-100">${state.lang === 'hi' ? 'सटीकता' : 'Accuracy'}</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Upcoming Live Lecture Alert -->
+          <div class="bg-white rounded-2xl border border-saffron-200 shadow-sm p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="flex items-start sm:items-center gap-4">
+              <div class="relative w-12 h-12 rounded-2xl bg-rose-50 border border-rose-200 flex items-center justify-center shrink-0">
+                <span class="relative w-3.5 h-3.5 rounded-full bg-rose-600 live-dot"></span>
+              </div>
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-[11px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-md bg-rose-600 text-white">LIVE NOW</span>
+                  <span class="text-xs font-semibold text-slate-500">${bi(UI_STRINGS.upcomingLive.en, UI_STRINGS.upcomingLive.hi, true)}</span>
+                </div>
+                <h3 class="text-base sm:text-lg font-bold text-slate-900 mt-1">
+                  ${bi("Hospital Administration — Specialist Faculty Session", "अस्पताल प्रशासन — विशेषज्ञ फैकल्टी लाइव सत्र", true)}
+                </h3>
+                <p class="text-xs text-slate-600 mt-0.5">
+                  Dr. Arvind Kulkarni (MHA, AIIMS) • Bilingual (हिन्दी + English)
+                </p>
+              </div>
+            </div>
+            <button onclick="openLiveClassModal()" class="px-5 py-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm shadow-sm transition flex items-center justify-center gap-2 shrink-0">
+              <span>🎥</span>
+              <span>${bi(UI_STRINGS.joinLive.en, UI_STRINGS.joinLive.hi, true)}</span>
+            </button>
+          </div>
+
+          <!-- Quick Access Grid -->
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-base font-extrabold text-slate-900">
+                ${bi("Quick Access Learning Modules", "त्वरित अध्ययन मॉड्यूल", true)}
+              </h3>
+              <button onclick="setStudentTab('syllabus')" class="text-xs font-bold text-medTeal-700 hover:underline">
+                View All 10 Modules →
+              </button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+              ${quickCards.map(card => `
+                <button onclick="setStudentTab('${card.id}')" class="text-left bg-white hover:bg-slate-50/90 rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm hover:shadow transition group flex items-start gap-4">
+                  <div class="w-12 h-12 rounded-2xl border ${card.color} flex items-center justify-center text-2xl shrink-0 group-hover:scale-105 transition">
+                    ${card.icon}
+                  </div>
+                  <div class="min-w-0">
+                    <h4 class="font-bold text-slate-900 text-sm sm:text-base group-hover:text-medTeal-700 transition">
+                      ${bi(card.titleEn, card.titleHi)}
+                    </h4>
+                    <p class="text-xs text-slate-500 mt-1 leading-relaxed">
+                      ${bi(card.subEn, card.subHi, true)}
+                    </p>
+                  </div>
+                </button>
+              `).join("")}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // --- MODULE 01: STUDY MATERIAL & 10-SUBJECT SYLLABUS ---
+    function renderSyllabusModule() {
+      return `
+        <div class="space-y-5">
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <span class="text-xs font-bold text-medTeal-700 uppercase tracking-wider">Module 01 • Bilingual Curriculum</span>
+                <h2 class="text-xl font-extrabold text-slate-900 mt-0.5">
+                  ${bi("Study Material & Complete 10-Subject Syllabus", "अध्ययन सामग्री और संपूर्ण 10-विषय पाठ्यक्रम", true)}
+                </h2>
+                <p class="text-xs text-slate-500 mt-1">
+                  ${bi("Each subject includes 5 learning levels: Recorded Lectures, Bilingual PDF Notes, Topic MCQs, PYQs & Assessment.", "प्रत्येक विषय में 5 स्तर शामिल हैं: रिकॉर्डेड लेक्चर, द्विभाषी पीडीएफ नोट्स, विषय-वार MCQ, PYQ और मूल्यांकन।", true)}
+                </p>
+              </div>
+              <div class="px-3 py-2 rounded-xl bg-saffron-50 border border-saffron-200 text-xs font-semibold text-saffron-800 shrink-0">
+                Language: <strong>${state.lang === 'both' ? 'हिन्दी + English' : state.lang === 'hi' ? 'हिन्दी' : 'English'}</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 gap-4">
+            ${SUBJECTS_DATA.map(subj => {
+              const isBookmarked = state.bookmarkedSubjects.includes(subj.id);
+              return `
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm hover:border-medTeal-300 transition">
+                  <div class="flex flex-col md:flex-row md:items-start justify-between gap-4">
+                    <div class="space-y-1.5 flex-1">
+                      <div class="flex items-center gap-2 flex-wrap">
+                        <span class="px-2.5 py-0.5 rounded-lg bg-medTeal-700 text-white text-[11px] font-bold">${subj.code}</span>
+                        <span class="text-xs font-semibold text-slate-500">👨‍⚕️ ${escapeHtml(subj.faculty)}</span>
+                        <button onclick="toggleBookmark('${subj.id}')" class="ml-auto md:ml-2 px-2.5 py-0.5 rounded-lg text-xs font-semibold border ${isBookmarked ? 'bg-amber-50 border-amber-300 text-amber-700' : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'}">
+                          ${isBookmarked ? '★ Bookmarked' : '☆ Bookmark'}
+                        </button>
+                      </div>
+                      <h3 class="text-base sm:text-lg font-extrabold text-slate-900">
+                        ${bi(subj.titleEn, subj.titleHi)}
+                      </h3>
+                      <p class="text-xs text-slate-600 leading-relaxed">
+                        ${bi(subj.descEn, subj.descHi)}
+                      </p>
+                    </div>
+
+                    <div class="w-full md:w-44 shrink-0 bg-slate-50 rounded-xl p-3 border border-slate-100">
+                      <div class="flex justify-between text-xs font-bold mb-1">
+                        <span class="text-slate-500">Completion</span>
+                        <span class="text-medTeal-700">${subj.progress}%</span>
+                      </div>
+                      <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+                        <div class="h-full bg-emerald-500 rounded-full" style="width: ${subj.progress}%"></div>
+                      </div>
+                      <div class="text-[11px] text-slate-500 mt-2">
+                        ${subj.videosCount} Videos • ${subj.notesCount} PDFs • ${subj.mcqsCount} MCQs
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- 5 Learning Levels Action Bar -->
+                  <div class="mt-4 pt-4 border-t border-slate-100 grid grid-cols-2 sm:grid-cols-5 gap-2">
+                    <button onclick="setStudentTab('recorded')" class="px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                      <span>1. 🎬</span><span>Lectures (${subj.videosCount})</span>
+                    </button>
+                    <button onclick="openNotesModal('${subj.id}')" class="px-3 py-2 rounded-xl bg-medTeal-50 hover:bg-medTeal-100 text-medTeal-800 text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                      <span>2. 📄</span><span>Bilingual Notes</span>
+                    </button>
+                    <button onclick="setStudentTab('mock')" class="px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                      <span>3. ✅</span><span>MCQs (${subj.mcqsCount})</span>
+                    </button>
+                    <button onclick="setStudentTab('pyq')" class="px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                      <span>4. 📊</span><span>PYQs (${subj.pyqCount})</span>
+                    </button>
+                    <button onclick="openNotesModal('${subj.id}')" class="col-span-2 sm:col-span-1 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                      <span>5. ✍️</span><span>My Notes</span>
+                    </button>
+                  </div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    // --- MODULE 02: LIVE INTERACTIVE CLASSES (7 SPECIALISTS) ---
+    function renderLiveClassesModule() {
+      return `
+        <div class="space-y-5">
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <span class="text-xs font-bold text-rose-600 uppercase tracking-wider">Module 02 • Digital Classroom</span>
+              <h2 class="text-xl font-extrabold text-slate-900 mt-0.5">
+                ${bi("Live Interactive Classes & 7 Specialist Faculty", "लाइव इंटरैक्टिव कक्षाएं और 7 विशेषज्ञ फैकल्टी", true)}
+              </h2>
+              <p class="text-xs text-slate-500 mt-1">Attendance automatically logged • Recordings added to library after session</p>
+            </div>
+            <div class="flex items-center gap-3 bg-emerald-50 border border-emerald-200 px-4 py-2.5 rounded-xl">
+              <div class="text-right">
+                <div class="text-[11px] font-bold text-emerald-700 uppercase">Your Live Attendance</div>
+                <div class="text-base font-extrabold text-emerald-900">92% (23 / 25 Classes)</div>
+              </div>
+              <span class="text-2xl">🎓</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${FACULTY_TEAM.map(f => {
+              const isLive = f.status === "LIVE NOW";
+              return `
+                <div class="bg-white rounded-2xl border ${isLive ? 'border-rose-300 ring-2 ring-rose-100' : 'border-slate-200'} p-5 shadow-sm flex flex-col justify-between gap-4">
+                  <div class="flex items-start gap-3.5">
+                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-medTeal-700 to-mppscNavy-800 text-white font-extrabold flex items-center justify-center text-base shrink-0">
+                      ${f.name.split(" ").slice(0, 2).map(n => n[0]).join("")}
+                    </div>
+                    <div class="min-w-0 flex-1">
+                      <div class="flex items-center justify-between gap-2 flex-wrap">
+                        <h3 class="font-extrabold text-slate-900 text-base">${escapeHtml(f.name)}</h3>
+                        <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${isLive ? 'bg-rose-600 text-white' : 'bg-slate-100 text-slate-700'}">
+                          ${escapeHtml(f.status)}
+                        </span>
+                      </div>
+                      <p class="text-xs font-semibold text-medTeal-700 mt-0.5">${escapeHtml(f.qual)} • ${escapeHtml(f.exp)}</p>
+                      <p class="text-xs text-slate-600 mt-1">${bi(f.subjectEn, f.subjectHi, true)}</p>
+                    </div>
+                  </div>
+                  <div class="bg-slate-50 rounded-xl p-3 border border-slate-100 flex items-center justify-between gap-3">
+                    <div class="min-w-0">
+                      <div class="text-[10px] font-bold uppercase text-slate-400">Session Topic</div>
+                      <div class="text-xs font-bold text-slate-800 truncate">${escapeHtml(f.nextSession)}</div>
+                    </div>
+                    <button onclick="openLiveClassModal()" class="px-3.5 py-2 rounded-xl text-xs font-bold shrink-0 transition ${isLive ? 'bg-rose-600 hover:bg-rose-700 text-white' : 'bg-medTeal-700 hover:bg-medTeal-800 text-white'}">
+                      ${isLive ? 'Join Live →' : 'Join Room'}
+                    </button>
+                  </div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    // --- MODULE 03: RECORDED LECTURE LIBRARY ---
+    function renderRecordedLibraryModule() {
+      const v = state.activeVideo;
+      return `
+        <div class="space-y-5">
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <span class="text-xs font-bold text-indigo-600 uppercase tracking-wider">Module 03 • On-Demand Video Classroom</span>
+            <h2 class="text-xl font-extrabold text-slate-900 mt-0.5">
+              ${bi("Recorded Lecture Library (Hindi & English)", "रिकॉर्डेड लेक्चर लाइब्रेरी (हिंदी और अंग्रेजी)", true)}
+            </h2>
+
+            <div class="mt-4 rounded-2xl overflow-hidden bg-slate-900 text-white border border-slate-800 shadow-lg">
+              <div class="aspect-video max-h-[360px] w-full bg-gradient-to-br from-slate-900 via-medTeal-900 to-mppscNavy-900 p-6 flex flex-col justify-between relative">
+                <div class="flex items-center justify-between flex-wrap gap-2">
+                  <span class="px-3 py-1 rounded-full bg-white/10 text-xs font-bold text-amber-300">
+                    Audio Track: ${escapeHtml(state.videoLang)}
+                  </span>
+                  <span class="px-3 py-1 rounded-full bg-white/10 text-xs font-bold">
+                    Speed: ${escapeHtml(state.videoSpeed)}
+                  </span>
+                </div>
+
+                <div class="text-center max-w-xl mx-auto my-auto space-y-3">
+                  <button onclick="toggleVideoPlay()" class="w-16 h-16 rounded-full bg-saffron-600 hover:bg-saffron-500 text-white flex items-center justify-center mx-auto shadow-xl transition transform hover:scale-105 text-2xl">
+                    ${state.isPlayingVideo ? '⏸' : '▶'}
+                  </button>
+                  <h3 class="text-base sm:text-xl font-extrabold">${bi(v.titleEn, v.titleHi)}</h3>
+                  <p class="text-xs text-teal-200">${escapeHtml(v.faculty)} • Duration: ${v.duration} • Resume from ${v.watchedPercent}%</p>
+                </div>
+
+                <div class="space-y-2">
+                  <div class="bg-black/50 backdrop-blur px-3 py-1.5 rounded-lg text-center text-xs text-amber-100">
+                    ${state.lang === 'en'
+                      ? 'CC: "NABH standards ensure continuous quality improvement and patient safety across all clinical departments."'
+                      : 'CC: "NABH मानक सभी नैदानिक विभागों में निरंतर गुणवत्ता सुधार और रोगी सुरक्षा सुनिश्चित करते हैं।"'}
+                  </div>
+                  <div class="w-full h-1.5 bg-white/20 rounded-full overflow-hidden">
+                    <div class="h-full bg-saffron-500" style="width: ${v.watchedPercent || 42}%"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="bg-slate-950 px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs">
+                <div class="flex items-center gap-2">
+                  <span class="text-slate-400 font-semibold">Language:</span>
+                  ${["Hindi", "English", "Both (Hindi + English Subtitles)"].map(l => `
+                    <button onclick="setVideoLang('${l}')" class="px-2.5 py-1 rounded-lg font-semibold ${state.videoLang === l ? 'bg-medTeal-600 text-white' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}">
+                      ${l === "Both (Hindi + English Subtitles)" ? "Bilingual CC" : l}
+                    </button>
+                  `).join("")}
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <span class="text-slate-400 font-semibold">Playback Speed:</span>
+                  ${["1x", "1.25x", "1.5x", "2x"].map(sp => `
+                    <button onclick="setVideoSpeed('${sp}')" class="px-2 py-1 rounded-lg font-bold ${state.videoSpeed === sp ? 'bg-saffron-600 text-white' : 'bg-slate-800 text-slate-300'}">
+                      ${sp}
+                    </button>
+                  `).join("")}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+            <h3 class="text-base font-extrabold text-slate-900">Subject-Wise Recorded Playlist</h3>
+            ${RECORDED_LECTURES.map(lec => `
+              <div onclick="selectRecordedLecture('${lec.id}')" class="cursor-pointer p-3.5 rounded-xl border ${v.id === lec.id ? 'border-medTeal-600 bg-medTeal-50/60' : 'border-slate-200 hover:bg-slate-50'} flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition">
+                <div class="flex items-center gap-3">
+                  <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-700 font-bold flex items-center justify-center shrink-0">▶</div>
+                  <div>
+                    <div class="text-sm font-bold text-slate-900">${bi(lec.titleEn, lec.titleHi, true)}</div>
+                    <div class="text-xs text-slate-500 mt-0.5">${escapeHtml(lec.faculty)} • ${lec.duration}</div>
+                  </div>
+                </div>
+                <span class="text-xs font-bold px-2.5 py-1 rounded-full ${lec.watchedPercent === 100 ? 'bg-emerald-100 text-emerald-800' : lec.watchedPercent > 0 ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-600'}">
+                  ${lec.watchedPercent === 100 ? '✓ Completed' : lec.watchedPercent > 0 ? `Resume (${lec.watchedPercent}%)` : 'Start Watching'}
+                </span>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    // --- MODULE 04: WEEKLY TEST SERIES & CBT MOCK ENGINE ---
+    function renderMockTestsModule() {
+      const qs = state.adminQuestions;
+      const totalQ = qs.length;
+
+      let correctCount = 0;
+      let wrongCount = 0;
+      qs.forEach((q, idx) => {
+        if (state.cbtAnswers[idx] !== undefined) {
+          if (state.cbtAnswers[idx] === q.correct) correctCount++;
+          else wrongCount++;
+        }
+      });
+      const marksPerQ = 3;
+      const negPenalty = state.cbtNegativeMarking ? 1 : 0;
+      const finalScore = correctCount * marksPerQ - wrongCount * negPenalty;
+      const maxScore = totalQ * marksPerQ;
+
+      return `
+        <div class="space-y-6">
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+              <div>
+                <span class="text-xs font-bold text-saffron-600 uppercase tracking-wider">Module 04 • MPPSC CBT Examination Simulator</span>
+                <h2 class="text-xl font-extrabold text-slate-900 mt-0.5">
+                  ${bi("Weekly Full-Length & Topic Mock Test Engine", "साप्ताहिक पूर्ण-लंबाई एवं विषय मॉक टेस्ट इंजन", true)}
+                </h2>
+              </div>
+              <label class="flex items-center gap-2 text-xs font-semibold bg-slate-100 px-3 py-2 rounded-xl cursor-pointer">
+                <input type="checkbox" ${state.cbtNegativeMarking ? 'checked' : ''} onchange="toggleNegativeMarking()" class="rounded text-medTeal-700" />
+                <span>Negative Marking (+3 / -1)</span>
+              </label>
+            </div>
+
+            ${!state.cbtStarted ? `
+              <div class="py-6 text-center max-w-xl mx-auto space-y-4">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-medTeal-50 text-medTeal-800 text-xs font-bold">
+                  Saturday Live Mock • Bilingual (हिन्दी + English)
+                </div>
+                <h3 class="text-lg font-extrabold text-slate-900">MPPSC Assistant Healthcare Manager — CBT Simulation</h3>
+                <p class="text-xs text-slate-600 leading-relaxed">
+                  Includes bilingual MCQs across NABH Quality, Hospital Operations, Biostatistics, Health Economics & MP Health Schemes with instant score, explanations, and leaderboard.
+                </p>
+                <div class="grid grid-cols-3 gap-3 text-center bg-slate-50 p-3 rounded-xl border border-slate-200/80 text-xs">
+                  <div><div class="font-extrabold text-slate-900">${totalQ} Questions</div><div class="text-slate-500">Bilingual CBT</div></div>
+                  <div><div class="font-extrabold text-slate-900">${maxScore} Marks</div><div class="text-slate-500">+3 / ${state.cbtNegativeMarking ? '-1' : '0'} Scheme</div></div>
+                  <div><div class="font-extrabold text-slate-900">10 Mins</div><div class="text-slate-500">Timed Mode</div></div>
+                </div>
+                <button onclick="startCbtTest()" class="px-6 py-3 rounded-xl bg-medTeal-700 hover:bg-medTeal-800 text-white font-bold text-sm shadow-md transition">
+                  Start CBT Mock Test Now →
+                </button>
+              </div>
+            ` : state.cbtSubmitted ? `
+              <div class="py-4 space-y-5">
+                <div class="rounded-2xl bg-gradient-to-r from-emerald-700 to-medTeal-800 text-white p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+                  <div>
+                    <div class="text-xs font-bold uppercase tracking-wider text-emerald-200">CBT Examination Result</div>
+                    <h3 class="text-2xl font-extrabold mt-0.5">Score: ${finalScore} / ${maxScore}</h3>
+                    <p class="text-xs text-emerald-100 mt-1">Correct: ${correctCount} • Incorrect: ${wrongCount} • Unattempted: ${totalQ - correctCount - wrongCount}</p>
+                  </div>
+                  <button onclick="resetCbtTest()" class="px-4 py-2.5 rounded-xl bg-white text-medTeal-900 font-bold text-xs shadow hover:bg-slate-100">
+                    Retake Mock Test ↻
+                  </button>
+                </div>
+
+                <div class="space-y-3">
+                  <h4 class="font-extrabold text-sm text-slate-900">Detailed Bilingual Solutions & Explanations</h4>
+                  ${qs.map((q, idx) => {
+                    const userAns = state.cbtAnswers[idx];
+                    const isRight = userAns === q.correct;
+                    return `
+                      <div class="p-4 rounded-xl border ${isRight ? 'border-emerald-200 bg-emerald-50/40' : 'border-rose-200 bg-rose-50/40'} space-y-2">
+                        <div class="flex items-center justify-between text-xs font-bold">
+                          <span class="text-slate-500">Q${idx + 1} • ${bi(q.subjectEn, q.subjectHi, true)}</span>
+                          <span class="${isRight ? 'text-emerald-700' : 'text-rose-700'}">
+                            ${userAns === undefined ? 'Unattempted (0)' : isRight ? '✓ Correct (+3)' : `✕ Incorrect (${state.cbtNegativeMarking ? '-1' : '0'})`}
+                          </span>
+                        </div>
+                        <div class="text-sm font-bold text-slate-900">${bi(q.qEn, q.qHi)}</div>
+                        <div class="text-xs text-emerald-800 font-semibold">
+                          Correct Answer: ${bi(q.optionsEn[q.correct], q.optionsHi[q.correct], true)}
+                        </div>
+                        <div class="text-xs text-slate-700 bg-white p-3 rounded-lg border border-slate-200/80">
+                          <strong>Explanation:</strong> ${bi(q.expEn, q.expHi)}
+                        </div>
+                      </div>
+                    `;
+                  }).join("")}
+                </div>
+              </div>
+            ` : `
+              ${(() => {
+                const idx = state.cbtCurrentQ;
+                const q = qs[idx];
+                const mins = String(Math.floor(state.cbtSecondsLeft / 60)).padStart(2, "0");
+                const secs = String(state.cbtSecondsLeft % 60).padStart(2, "0");
+                return `
+                  <div class="pt-4 space-y-5">
+                    <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 px-4 py-2.5 rounded-xl border border-slate-200">
+                      <span class="text-xs font-extrabold text-medTeal-800">Question ${idx + 1} of ${totalQ} • ${bi(q.subjectEn, q.subjectHi, true)}</span>
+                      <span class="text-xs font-extrabold px-3 py-1 rounded-lg bg-rose-100 text-rose-800">
+                        ⏱ Time Left: <span id="cbt-timer-display">${mins}:${secs}</span>
+                      </span>
+                    </div>
+
+                    <div class="flex items-center gap-2 flex-wrap">
+                      ${qs.map((_, qIdx) => `
+                        <button onclick="jumpCbtQ(${qIdx})" class="w-8 h-8 rounded-lg text-xs font-bold border transition ${qIdx === idx ? 'bg-mppscNavy-800 text-white border-mppscNavy-800' : state.cbtAnswers[qIdx] !== undefined ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-slate-700 border-slate-300'}">
+                          ${qIdx + 1}
+                        </button>
+                      `).join("")}
+                    </div>
+
+                    <div class="space-y-3">
+                      <div class="text-base font-bold text-slate-900 leading-relaxed">${bi(q.qEn, q.qHi)}</div>
+                      <div class="space-y-2.5">
+                        ${q.optionsEn.map((optEn, optIdx) => {
+                          const selected = state.cbtAnswers[idx] === optIdx;
+                          return `
+                            <button onclick="selectCbtOption(${idx}, ${optIdx})" class="w-full text-left p-3.5 rounded-xl border text-sm font-medium transition flex items-center gap-3 ${selected ? 'border-medTeal-700 bg-medTeal-50 text-medTeal-900 font-bold shadow-sm' : 'border-slate-200 hover:bg-slate-50 text-slate-800'}">
+                              <span class="w-7 h-7 rounded-full border flex items-center justify-center text-xs font-extrabold shrink-0 ${selected ? 'bg-medTeal-700 text-white border-medTeal-700' : 'border-slate-300 text-slate-600'}">
+                                ${String.fromCharCode(65 + optIdx)}
+                              </span>
+                              <span>${bi(optEn, q.optionsHi[optIdx], true)}</span>
+                            </button>
+                          `;
+                        }).join("")}
+                      </div>
+                    </div>
+
+                    <div class="flex items-center justify-between pt-3 border-t border-slate-100">
+                      <button onclick="jumpCbtQ(${Math.max(0, idx - 1)})" ${idx === 0 ? 'disabled' : ''} class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-bold disabled:opacity-40">
+                        ← Previous
+                      </button>
+                      <div class="flex items-center gap-2">
+                        ${idx < totalQ - 1 ? `
+                          <button onclick="jumpCbtQ(${idx + 1})" class="px-4 py-2 rounded-xl bg-slate-800 text-white text-xs font-bold">
+                            Save & Next →
+                          </button>
+                        ` : ''}
+                        <button onclick="submitCbtTest()" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm">
+                          Submit Test ✓
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                `;
+              })()}
+            `}
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+              <h3 class="text-base font-extrabold text-slate-900 mb-3">
+                ${bi("Weekly Examination Calendar (Mon–Sun)", "साप्ताहिक परीक्षा कैलेंडर (सोमवार–रविवार)", true)}
+              </h3>
+              <div class="divide-y divide-slate-100">
+                ${WEEKLY_SCHEDULE.map(row => `
+                  <div class="py-2.5 flex items-center justify-between gap-2 text-xs">
+                    <span class="font-extrabold text-medTeal-800 w-28 shrink-0">${bi(row.dayEn, row.dayHi, true)}</span>
+                    <span class="text-slate-700 flex-1">${bi(row.actEn, row.actHi, true)}</span>
+                    <span class="px-2 py-0.5 rounded-md bg-saffron-50 text-saffron-700 font-bold shrink-0">${row.badge}</span>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+
+            <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+              <h3 class="text-base font-extrabold text-slate-900 mb-3">🏆 All-India Student Leaderboard</h3>
+              <div class="space-y-2.5">
+                ${LEADERBOARD_DATA.map(st => `
+                  <div class="p-3 rounded-xl border flex items-center justify-between text-xs ${st.isUser ? 'bg-amber-50 border-amber-300 font-bold' : 'bg-slate-50 border-slate-100'}">
+                    <div class="flex items-center gap-2.5">
+                      <span class="w-6 h-6 rounded-full ${st.rank === 1 ? 'bg-amber-500 text-white' : 'bg-slate-200 text-slate-800'} font-extrabold flex items-center justify-center">
+                        ${st.rank}
+                      </span>
+                      <div>
+                        <div class="font-bold text-slate-900">${escapeHtml(st.name)}</div>
+                        <div class="text-[11px] text-slate-500">${escapeHtml(st.city)} • Acc: ${st.accuracy}</div>
+                      </div>
+                    </div>
+                    <span class="font-extrabold text-medTeal-800">${st.score}</span>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // --- MODULE 05: PREVIOUS YEAR PAPERS & WEIGHTAGE ANALYSIS ---
+    function renderPyqModule() {
+      const weightage = [
+        { name: "Hospital & Healthcare Admin", pct: 22, qs: "33 Qs" },
+        { name: "Public Health & NHM / MP Schemes", pct: 20, qs: "30 Qs" },
+        { name: "Hospital Operations (OPD/IPD/BMW)", pct: 18, qs: "27 Qs" },
+        { name: "Quality Management (NABH/JCI)", pct: 15, qs: "22 Qs" },
+        { name: "Health Laws, Economics & HMIS", pct: 15, qs: "23 Qs" },
+        { name: "Research & Biostatistics", pct: 10, qs: "15 Qs" }
+      ];
+
+      return `
+        <div class="space-y-5">
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <span class="text-xs font-bold text-emerald-700 uppercase tracking-wider">Module 05 • Trend & Weightage Intelligence</span>
+            <h2 class="text-xl font-extrabold text-slate-900 mt-0.5">
+              ${bi("Previous Year Papers & Exam Analysis", "पिछले वर्ष के प्रश्न पत्र और परीक्षा विश्लेषण", true)}
+            </h2>
+
+            <div class="mt-5 grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200/80 space-y-3">
+                <h3 class="text-sm font-extrabold text-slate-900">Subject-Wise Question Distribution (150 Qs Pattern)</h3>
+                ${weightage.map(w => `
+                  <div class="space-y-1">
+                    <div class="flex justify-between text-xs font-semibold">
+                      <span>${w.name}</span>
+                      <span class="text-medTeal-800 font-bold">${w.pct}% (${w.qs})</span>
+                    </div>
+                    <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+                      <div class="h-full bg-medTeal-700 rounded-full" style="width: ${w.pct * 4}%"></div>
+                    </div>
+                  </div>
+                `).join("")}
+              </div>
+
+              <div class="space-y-3">
+                <h3 class="text-sm font-extrabold text-slate-900">Available PYQ Papers & Answer Keys</h3>
+                ${[
+                  { year: "MPPSC Hospital Admin / Dy. Director Pattern Set-1", qs: "150 Qs • Bilingual PDF + CBT", diff: "Moderate" },
+                  { year: "MPPSC Public Health & Management Model Paper-2", qs: "150 Qs • Detailed Faculty Solutions", diff: "Moderate-High" },
+                  { year: "AIIMS / State PSC Hospital Manager Archive", qs: "100 Qs • High-Yield Repeated Topics", diff: "High Yield" }
+                ].map(p => `
+                  <div class="p-4 rounded-xl border border-slate-200 flex items-center justify-between gap-3">
+                    <div>
+                      <div class="text-sm font-bold text-slate-900">${p.year}</div>
+                      <div class="text-xs text-slate-500 mt-0.5">${p.qs} • Difficulty: <strong class="text-amber-700">${p.diff}</strong></div>
+                    </div>
+                    <button onclick="setStudentTab('mock')" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shrink-0">
+                      Practice PYQ
+                    </button>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // --- MODULE 06: AI HEALTHCARE EXAM CHATBOT (5 MODES) ---
+    function renderAiChatbotModule() {
+      const modes = ["Ask AI", "Explain to Me", "MCQ Generator", "Test Analysis", "Revision Assistant"];
+      const samplePrompts = [
+        "NABH के मुख्य उद्देश्य क्या हैं?",
+        "Explain Hospital Bed Occupancy Rate (BOR) & ALOS formula",
+        "Generate 2 MPPSC MCQs on Biomedical Waste color coding",
+        "Summarize Rogi Kalyan Samiti (RKS) role in MP"
+      ];
+
+      return `
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col h-[640px]">
+          <div class="p-4 bg-gradient-to-r from-medTeal-800 to-mppscNavy-800 text-white space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center text-lg">🤖</div>
+                <div>
+                  <h2 class="text-base font-extrabold">Health Admin AI Assistant</h2>
+                  <p class="text-[11px] text-teal-100">Trained on Verified Faculty Notes • Bilingual (हिन्दी + English)</p>
+                </div>
+              </div>
+              <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/30">
+                ● AI Assistant Ready
+              </span>
+            </div>
+
+            <div class="flex items-center gap-1.5 overflow-x-auto pb-1">
+              ${modes.map(m => `
+                <button onclick="setAiMode('${m}')" class="px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition ${state.aiMode === m ? 'bg-saffron-500 text-slate-950 shadow' : 'bg-white/10 text-white hover:bg-white/20'}">
+                  ${m}
+                </button>
+              `).join("")}
+            </div>
+          </div>
+
+          <div id="ai-chat-feed" class="flex-1 overflow-y-auto p-4 space-y-3 bg-slate-50">
+            ${state.aiMessages.map(msg => `
+              <div class="flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}">
+                <div class="max-w-[85%] rounded-2xl px-4 py-3 text-xs sm:text-sm leading-relaxed shadow-sm ${msg.role === 'user' ? 'bg-medTeal-700 text-white rounded-br-none' : 'bg-white border border-slate-200 text-slate-800 rounded-bl-none'}">
+                  ${msg.role === 'assistant' ? `<div class="text-[10px] font-extrabold uppercase tracking-wider text-medTeal-700 mb-1">Health Admin AI • Mode: ${escapeHtml(state.aiMode)}</div>` : ''}
+                  <div class="whitespace-pre-line">${escapeHtml(msg.text)}</div>
+                </div>
+              </div>
+            `).join("")}
+            ${state.aiLoading ? `
+              <div class="flex justify-start">
+                <div class="bg-white border border-slate-200 rounded-2xl px-4 py-3 text-xs text-slate-500 font-semibold animate-pulse">
+                  Health Admin AI is analyzing verified faculty notes...
+                </div>
+              </div>
+            ` : ''}
+          </div>
+
+          <div class="p-3 bg-white border-t border-slate-200 space-y-2.5">
+            <div class="flex items-center gap-1.5 overflow-x-auto pb-1">
+              ${samplePrompts.map(sp => `
+                <button onclick="sendAiQuickPrompt('${escapeHtml(sp)}')" class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-medTeal-50 text-slate-700 hover:text-medTeal-800 text-[11px] font-medium whitespace-nowrap border border-slate-200">
+                  ${escapeHtml(sp)}
+                </button>
+              `).join("")}
+            </div>
+            <form onsubmit="handleAiSubmit(event)" class="flex items-center gap-2">
+              <input id="ai-prompt-input" type="text" placeholder="Ask in Hindi or English (e.g., Explain NABH IPSG or generate MCQs)..." class="flex-1 px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-medTeal-700" required />
+              <button type="submit" ${state.aiLoading ? 'disabled' : ''} class="px-5 py-2.5 rounded-xl bg-medTeal-700 hover:bg-medTeal-800 text-white font-bold text-sm transition disabled:opacity-50">
+                Send
+              </button>
+            </form>
+          </div>
+        </div>
+      `;
+    }
+
+    // --- MODULE 07: PERFORMANCE ANALYTICS ---
+    function renderAnalyticsModule() {
+      return `
+        <div class="space-y-5">
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <span class="text-xs font-bold text-medTeal-700 uppercase tracking-wider">Module 07 • Personalized Insights</span>
+            <h2 class="text-xl font-extrabold text-slate-900 mt-0.5">
+              ${bi("Performance Analytics & Weakness Diagnosis", "प्रदर्शन विश्लेषण और सुधार सुझाव", true)}
+            </h2>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4">
+              <div class="p-4 rounded-2xl bg-medTeal-50 border border-medTeal-100">
+                <div class="text-xs font-semibold text-medTeal-700">Preparation Score</div>
+                <div class="text-2xl font-extrabold text-medTeal-900 mt-1">82 / 100</div>
+                <div class="text-[11px] text-emerald-700 font-bold mt-0.5">Top 6% Aspirants</div>
+              </div>
+              <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-100">
+                <div class="text-xs font-semibold text-emerald-700">Overall Accuracy</div>
+                <div class="text-2xl font-extrabold text-emerald-900 mt-1">87.4%</div>
+                <div class="text-[11px] text-emerald-700 font-bold mt-0.5">+4.2% this week</div>
+              </div>
+              <div class="p-4 rounded-2xl bg-amber-50 border border-amber-100">
+                <div class="text-xs font-semibold text-amber-700">Avg. Speed / Q</div>
+                <div class="text-2xl font-extrabold text-amber-900 mt-1">42 sec</div>
+                <div class="text-[11px] text-amber-700 font-bold mt-0.5">Target: < 48 sec</div>
+              </div>
+              <div class="p-4 rounded-2xl bg-indigo-50 border border-indigo-100">
+                <div class="text-xs font-semibold text-indigo-700">All-India Rank</div>
+                <div class="text-2xl font-extrabold text-indigo-900 mt-1">#4</div>
+                <div class="text-[11px] text-indigo-700 font-bold mt-0.5">Out of 412 Enrolled</div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-5">
+              <div class="p-4 rounded-2xl border border-emerald-200 bg-emerald-50/40 space-y-2">
+                <h3 class="text-sm font-extrabold text-emerald-900">💪 Strong Subjects</h3>
+                <ul class="text-xs text-slate-700 space-y-1.5">
+                  <li>• <strong>Hospital Quality Management (NABH):</strong> 92% accuracy</li>
+                  <li>• <strong>Public Health & NHM:</strong> 89% accuracy</li>
+                  <li>• <strong>Hospital Administration:</strong> 86% accuracy</li>
+                </ul>
+              </div>
+              <div class="p-4 rounded-2xl border border-amber-200 bg-amber-50/40 space-y-2">
+                <h3 class="text-sm font-extrabold text-amber-900">🎯 Focus Areas (AI Study Recommendation)</h3>
+                <ul class="text-xs text-slate-700 space-y-1.5">
+                  <li>• <strong>Research & Biostatistics:</strong> Revise Sensitivity/Specificity & BOR formulas</li>
+                  <li>• <strong>Health Economics:</strong> Practice QALY/DALY & hospital break-even MCQs</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // --- MODULE 08: NOTIFICATIONS & MPPSC UPDATES ---
+    function renderNotificationsModule() {
+      const alerts = [
+        { tag: "OFFICIAL MPPSC", color: "bg-rose-100 text-rose-800", titleEn: "MPPSC Assistant Healthcare Manager Syllabus & Exam Scheme Verified", titleHi: "MPPSC सहायक स्वास्थ्य प्रबंधक पाठ्यक्रम एवं परीक्षा योजना सत्यापित", time: "Today, 09:30 AM" },
+        { tag: "LIVE CLASS", color: "bg-amber-100 text-amber-800", titleEn: "Dr. Arvind Kulkarni's Live Session on Hospital Organization starts today at 7:00 PM", titleHi: "डॉ. अरविंद कुलकर्णी का लाइव सत्र आज शाम 7:00 बजे शुरू होगा", time: "2 hours ago" },
+        { tag: "NEW PDF NOTES", color: "bg-medTeal-100 text-medTeal-800", titleEn: "Unit-05 NABH 6th Edition Bilingual Revision Notes Uploaded", titleHi: "यूनिट-05 NABH 6th संस्करण द्विभाषी रिवीजन नोट्स अपलोड किए गए", time: "Yesterday" },
+        { tag: "WEEKLY TEST", color: "bg-emerald-100 text-emerald-800", titleEn: "Saturday Full-Length Mock Test #15 Registration Open", titleHi: "शनिवार पूर्ण-लंबाई मॉक टेस्ट #15 पंजीकरण खुला है", time: "2 days ago" }
+      ];
+      return `
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+          <div>
+            <span class="text-xs font-bold text-saffron-600 uppercase tracking-wider">Module 08 • Official & Coaching Alerts</span>
+            <h2 class="text-xl font-extrabold text-slate-900 mt-0.5">
+              ${bi("Notifications & MPPSC Exam Updates", "सूचनाएं और MPPSC परीक्षा अपडेट", true)}
+            </h2>
+          </div>
+          <div class="space-y-3">
+            ${alerts.map(a => `
+              <div class="p-4 rounded-xl border border-slate-200 flex items-start justify-between gap-3">
+                <div class="space-y-1">
+                  <span class="text-[10px] font-extrabold px-2 py-0.5 rounded ${a.color}">${a.tag}</span>
+                  <h3 class="text-sm font-bold text-slate-900">${bi(a.titleEn, a.titleHi)}</h3>
+                </div>
+                <span class="text-[11px] text-slate-400 shrink-0">${a.time}</span>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    // --- MODULE 09: STUDENT COMMUNITY ---
+    function renderCommunityModule() {
+      return `
+        <div class="space-y-5">
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+            <div>
+              <span class="text-xs font-bold text-medTeal-700 uppercase tracking-wider">Module 09 • Peer & Faculty Forum</span>
+              <h2 class="text-xl font-extrabold text-slate-900 mt-0.5">
+                ${bi("Student Community & Doubt Discussion", "छात्र समुदाय और डाउट चर्चा मंच", true)}
+              </h2>
+            </div>
+
+            <form onsubmit="handleNewCommunityPost(event)" class="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-2.5">
+              <input id="comm-title" type="text" placeholder="Discussion Title (Hindi or English)..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm bg-white" required />
+              <textarea id="comm-body" rows="2" placeholder="Share a doubt, mnemonic, or exam tip with fellow MPPSC aspirants..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm bg-white" required></textarea>
+              <div class="flex justify-end">
+                <button type="submit" class="px-4 py-2 rounded-xl bg-medTeal-700 hover:bg-medTeal-800 text-white text-xs font-bold">
+                  Post to Community
+                </button>
+              </div>
+            </form>
+
+            <div class="space-y-3">
+              ${state.communityPosts.map(p => `
+                <div class="p-4 rounded-2xl border border-slate-200 space-y-2.5">
+                  <div class="flex items-center justify-between text-xs">
+                    <div>
+                      <span class="font-extrabold text-slate-900">${escapeHtml(p.author)}</span>
+                      <span class="ml-2 px-2 py-0.5 rounded-full bg-medTeal-50 text-medTeal-700 font-semibold text-[11px]">${escapeHtml(p.role)}</span>
+                    </div>
+                    <span class="text-slate-400">${escapeHtml(p.time)}</span>
+                  </div>
+                  <h3 class="text-sm font-extrabold text-slate-900">${bi(p.titleEn, p.titleHi)}</h3>
+                  <p class="text-xs text-slate-600 leading-relaxed">${escapeHtml(p.body)}</p>
+                  ${p.replies.map(r => `
+                    <div class="ml-4 pl-3 border-l-2 border-medTeal-300 bg-slate-50 p-2.5 rounded-r-xl text-xs">
+                      <span class="font-bold text-medTeal-800">${escapeHtml(r.author)}:</span> <span class="text-slate-700">${escapeHtml(r.text)}</span>
+                    </div>
+                  `).join("")}
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // --- MODULE 10: SUBSCRIPTION & STUDENT ACCOUNT ---
+    function renderSubscriptionModule() {
+      return `
+        <div class="space-y-5">
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-slate-100">
+              <div>
+                <span class="text-xs font-bold text-emerald-700 uppercase tracking-wider">Module 10 • Enrolment & Account</span>
+                <h2 class="text-xl font-extrabold text-slate-900 mt-0.5">
+                  ${bi("Full Course Subscription — ₹11,000", "संपूर्ण कोर्स सब्सक्रिप्शन — ₹11,000", true)}
+                </h2>
+                <p class="text-xs text-slate-500 mt-1">MPPSC Assistant Healthcare Manager Complete Examination Preparation Programme</p>
+              </div>
+              <span class="px-4 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-extrabold self-start">
+                ✓ Enrolment Active (ID: HAH-2026-884)
+              </span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-5">
+              <div class="space-y-3">
+                <h3 class="text-sm font-extrabold text-slate-900">Included Benefits</h3>
+                <ul class="text-xs text-slate-700 space-y-2">
+                  <li>✅ Complete 10-Subject Syllabus (Hindi + English)</li>
+                  <li>✅ Live Interactive Classes by 7 Specialist Faculty</li>
+                  <li>✅ Unlimited Recorded Lecture Library Access</li>
+                  <li>✅ Weekly Test Series + Full-Length CBT Mock Exams</li>
+                  <li>✅ Previous-Year-Pattern Question Bank</li>
+                  <li>✅ 24×7 Health Admin AI Chatbot Assistant</li>
+                </ul>
+              </div>
+
+              <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200 space-y-3">
+                <h3 class="text-sm font-extrabold text-slate-900">Course Validity & Payment Receipt</h3>
+                <div class="text-xs space-y-1.5 text-slate-700">
+                  <div class="flex justify-between"><span>Plan Amount:</span><strong>₹11,000 (Inclusive of GST)</strong></div>
+                  <div class="flex justify-between"><span>Payment Gateway:</span><strong>Razorpay (TXN_9948210MP)</strong></div>
+                  <div class="flex justify-between"><span>Validity Option:</span><strong>${escapeHtml(state.selectedValidity)}</strong></div>
+                </div>
+                <div class="pt-2 flex flex-wrap gap-2">
+                  <button onclick="showToast('Official GST Payment Receipt (₹11,000) downloaded!')" class="px-4 py-2 rounded-xl bg-medTeal-700 hover:bg-medTeal-800 text-white text-xs font-bold">
+                    Download Receipt (PDF)
+                  </button>
+                  <button onclick="openCheckoutModal()" class="px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-800 text-xs font-bold">
+                    Modify Validity / Payment Mode
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 7. ADMIN & FACULTY WEB PORTAL
+    // =========================================================================
+    function renderAdminLayout() {
+      const enrolledCount = 200;
+      const grossRevenue = enrolledCount * 11000;
+
+      return `
+        <div class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-6 space-y-6">
+          <div class="bg-mppscNavy-900 text-white rounded-2xl p-5 shadow-md flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-full bg-saffron-500 text-slate-950 text-[11px] font-extrabold uppercase">Admin & Faculty Web Portal</span>
+                <span class="text-xs text-blue-200">Health Admin Hub Operations</span>
+              </div>
+              <h2 class="text-xl sm:text-2xl font-extrabold mt-1">Coaching Management & 7-Specialist Faculty Portal</h2>
+            </div>
+
+            <div class="flex items-center gap-2 bg-white/10 p-1.5 rounded-xl border border-white/15">
+              <span class="text-xs text-blue-200 px-2">Active Role:</span>
+              <select onchange="setAdminRole(this.value)" class="bg-slate-900 text-white text-xs font-bold px-3 py-1.5 rounded-lg border border-white/20 focus:outline-none">
+                <option value="Super Admin" ${state.adminRole === 'Super Admin' ? 'selected' : ''}>Super Admin (Full Control)</option>
+                <option value="Faculty Admin" ${state.adminRole === 'Faculty Admin' ? 'selected' : ''}>Faculty Admin (7 Specialists)</option>
+                <option value="Test Administrator" ${state.adminRole === 'Test Administrator' ? 'selected' : ''}>Test Administrator (CBT)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+              <div class="text-xs font-semibold text-slate-500">Enrolled Students</div>
+              <div class="text-2xl font-extrabold text-slate-900 mt-1">${enrolledCount}</div>
+              <div class="text-[11px] text-emerald-600 font-bold mt-1">+18 this week</div>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+              <div class="text-xs font-semibold text-slate-500">Gross Revenue (₹11,000/seat)</div>
+              <div class="text-2xl font-extrabold text-medTeal-800 mt-1">₹${grossRevenue.toLocaleString('en-IN')}</div>
+              <div class="text-[11px] text-slate-500 mt-1">Razorpay Verified</div>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+              <div class="text-xs font-semibold text-slate-500">Specialist Faculty</div>
+              <div class="text-2xl font-extrabold text-slate-900 mt-1">7 / 7 Active</div>
+              <div class="text-[11px] text-rose-600 font-bold mt-1">1 Live Session Now</div>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+              <div class="text-xs font-semibold text-slate-500">Avg. Course Completion</div>
+              <div class="text-2xl font-extrabold text-slate-900 mt-1">68.4%</div>
+              <div class="text-[11px] text-emerald-600 font-bold mt-1">10 Subjects Live</div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 overflow-x-auto pb-1">
+            ${[
+              { id: "overview", label: "📊 Revenue & Student Enrolments" },
+              { id: "content", label: "📚 Upload Bilingual Notes & Videos" },
+              { id: "tests", label: "📝 Create CBT Mock Question" },
+              { id: "faculty", label: "👨‍⚕️ 7 Specialist Faculty Accounts" }
+            ].map(t => `
+              <button onclick="setAdminTab('${t.id}')" class="px-4 py-2.5 rounded-xl text-xs font-bold whitespace-nowrap transition ${state.activeAdminTab === t.id ? 'bg-mppscNavy-800 text-white shadow-sm' : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-50'}">
+                ${t.label}
+              </button>
+            `).join("")}
+          </div>
+
+          ${renderAdminTabBody()}
+        </div>
+      `;
+    }
+
+    function renderAdminTabBody() {
+      if (state.activeAdminTab === "overview") {
+        return `
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm overflow-x-auto">
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="text-base font-extrabold text-slate-900">Recent ₹11,000 Full-Course Enrolments</h3>
+                <button onclick="showToast('CSV Enrolment Report exported!')" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-800">Export CSV</button>
+              </div>
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="border-b border-slate-200 text-slate-500">
+                    <th class="py-2.5 pr-3">Student ID</th>
+                    <th class="py-2.5 pr-3">Name & City</th>
+                    <th class="py-2.5 pr-3">Fee Paid</th>
+                    <th class="py-2.5 pr-3">Validity</th>
+                    <th class="py-2.5">Status</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${state.adminStudents.map(s => `
+                    <tr>
+                      <td class="py-3 pr-3 font-bold text-medTeal-800">${s.id}</td>
+                      <td class="py-3 pr-3"><div class="font-bold text-slate-900">${escapeHtml(s.name)}</div><div class="text-[11px] text-slate-500">${escapeHtml(s.city)} • ${s.date}</div></td>
+                      <td class="py-3 pr-3 font-extrabold text-slate-900">${s.amount}</td>
+                      <td class="py-3 pr-3 text-slate-600">${s.validity}</td>
+                      <td class="py-3"><span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold">${s.status}</span></td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
+
+            <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+              <h3 class="text-base font-extrabold text-slate-900">Gross Revenue Scaling Breakdown</h3>
+              <p class="text-xs text-slate-500">At ₹11,000 per complete course enrolment:</p>
+              <div class="divide-y divide-slate-100 text-xs">
+                ${[
+                  { seats: "50 Students", rev: "₹5,50,000" },
+                  { seats: "100 Students", rev: "₹11,00,000" },
+                  { seats: "200 Students (Current)", rev: "₹22,00,000", active: true },
+                  { seats: "500 Students", rev: "₹55,00,000" }
+                ].map(r => `
+                  <div class="py-3 flex justify-between items-center ${r.active ? 'font-extrabold text-medTeal-800 bg-medTeal-50/60 px-2 rounded-lg' : 'text-slate-700'}">
+                    <span>${r.seats}</span>
+                    <span>${r.rev}</span>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (state.activeAdminTab === "content") {
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm max-w-2xl space-y-4">
+            <h3 class="text-base font-extrabold text-slate-900">Upload Bilingual Notes / Schedule Live Lecture</h3>
+            <form onsubmit="handleAdminContentUpload(event)" class="space-y-3 text-xs sm:text-sm">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Select Course Unit (1–10)</label>
+                <select class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white">
+                  ${SUBJECTS_DATA.map(s => `<option value="${s.id}">${s.code}: ${s.titleEn} (${s.titleHi})</option>`).join("")}
+                </select>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Title (English)</label>
+                  <input type="text" placeholder="e.g., NABH Infection Control Audit" class="w-full px-3.5 py-2 rounded-xl border border-slate-300" required />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">शीर्षक (हिन्दी)</label>
+                  <input type="text" placeholder="उदा., NABH संक्रमण नियंत्रण ऑडिट" class="w-full px-3.5 py-2 rounded-xl border border-slate-300" required />
+                </div>
+              </div>
+              <button type="submit" class="px-5 py-2.5 rounded-xl bg-medTeal-700 hover:bg-medTeal-800 text-white font-bold text-xs">
+                Publish to Student Portal & AI Knowledge Base
+              </button>
+            </form>
+          </div>
+        `;
+      }
+
+      if (state.activeAdminTab === "tests") {
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm max-w-3xl space-y-4">
+            <h3 class="text-base font-extrabold text-slate-900">Add New Bilingual Question to CBT Mock Test Bank</h3>
+            <form onsubmit="handleAdminAddQuestion(event)" class="space-y-3 text-xs">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <input id="adm-q-en" type="text" placeholder="Question in English..." class="px-3.5 py-2.5 rounded-xl border border-slate-300" required />
+                <input id="adm-q-hi" type="text" placeholder="प्रश्न हिन्दी में..." class="px-3.5 py-2.5 rounded-xl border border-slate-300" required />
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <input id="adm-opt0" type="text" placeholder="Option A (Correct Answer)" class="px-3.5 py-2 rounded-xl border border-emerald-300 bg-emerald-50/30" required />
+                <input id="adm-opt1" type="text" placeholder="Option B" class="px-3.5 py-2 rounded-xl border border-slate-300" required />
+                <input id="adm-opt2" type="text" placeholder="Option C" class="px-3.5 py-2 rounded-xl border border-slate-300" required />
+                <input id="adm-opt3" type="text" placeholder="Option D" class="px-3.5 py-2 rounded-xl border border-slate-300" required />
+              </div>
+              <button type="submit" class="px-5 py-2.5 rounded-xl bg-mppscNavy-800 hover:bg-mppscNavy-900 text-white font-bold">
+                + Add Question to Live Mock Test (${state.adminQuestions.length} Total)
+              </button>
+            </form>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          ${FACULTY_TEAM.map(f => `
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex items-center justify-between gap-3">
+              <div>
+                <div class="font-extrabold text-slate-900 text-sm">${escapeHtml(f.name)}</div>
+                <div class="text-xs text-medTeal-700 font-semibold">${escapeHtml(f.subjectEn)}</div>
+                <div class="text-[11px] text-slate-500 mt-0.5">Role: Faculty Admin • Next: ${escapeHtml(f.status)}</div>
+              </div>
+              <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-bold">Verified</span>
+            </div>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 8. MODALS (BILINGUAL NOTES, LIVE CLASS ROOM, ₹11,000 CHECKOUT)
+    // =========================================================================
+    function renderModals() {
+      let html = "";
+
+      if (state.selectedSubjectModal) {
+        const subj = SUBJECTS_DATA.find(s => s.id === state.selectedSubjectModal);
+        if (subj) {
+          const userNote = state.personalNotes[subj.id] || "";
+          html += `
+            <div class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+              <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[88vh] overflow-y-auto p-5 sm:p-6 shadow-2xl space-y-4">
+                <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-3">
+                  <div>
+                    <span class="text-xs font-bold text-medTeal-700">${subj.code} • Bilingual Study Notes</span>
+                    <h3 class="text-lg font-extrabold text-slate-900">${bi(subj.titleEn, subj.titleHi)}</h3>
+                  </div>
+                  <button onclick="closeNotesModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 font-bold text-slate-700">✕</button>
+                </div>
+
+                <div class="grid grid-cols-1 ${state.lang === 'both' ? 'md:grid-cols-2' : ''} gap-4">
+                  ${state.lang !== 'en' ? `
+                    <div class="bg-saffron-50/60 border border-saffron-200 rounded-2xl p-4 space-y-2">
+                      <div class="text-xs font-extrabold text-saffron-800">हिन्दी रिवीजन नोट्स (Faculty Verified)</div>
+                      <div class="text-xs text-slate-800 whitespace-pre-line leading-relaxed">${escapeHtml(subj.sampleNotesHi)}</div>
+                    </div>
+                  ` : ''}
+                  ${state.lang !== 'hi' ? `
+                    <div class="bg-medTeal-50/60 border border-medTeal-200 rounded-2xl p-4 space-y-2">
+                      <div class="text-xs font-extrabold text-medTeal-800">English Revision Notes (Faculty Verified)</div>
+                      <div class="text-xs text-slate-800 whitespace-pre-line leading-relaxed">${escapeHtml(subj.sampleNotesEn)}</div>
+                    </div>
+                  ` : ''}
+                </div>
+
+                <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200 space-y-2">
+                  <label class="block text-xs font-extrabold text-slate-800">✍️ My Personal Revision Note</label>
+                  <textarea id="personal-note-textarea" rows="2" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white">${escapeHtml(userNote)}</textarea>
+                  <div class="flex justify-between items-center">
+                    <button onclick="showToast('Protected Watermarked PDF downloaded for study!')" class="text-xs font-bold text-medTeal-700 hover:underline">
+                      ⬇ Download Protected Bilingual PDF
+                    </button>
+                    <button onclick="savePersonalNote('${subj.id}')" class="px-4 py-1.5 rounded-xl bg-medTeal-700 text-white text-xs font-bold">
+                      Save Note
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+      }
+
+      if (state.liveClassModalOpen) {
+        html += `
+          <div class="fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
+            <div class="bg-white rounded-3xl max-w-3xl w-full overflow-hidden shadow-2xl">
+              <div class="bg-slate-900 text-white px-5 py-3.5 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                  <span class="px-2 py-0.5 rounded bg-rose-600 text-[10px] font-extrabold uppercase">LIVE CLASSROOM</span>
+                  <span class="text-xs sm:text-sm font-bold">Hospital Administration — Dr. Arvind Kulkarni</span>
+                </div>
+                <button onclick="closeLiveClassModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 font-bold">✕</button>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-12">
+                <div class="md:col-span-7 bg-gradient-to-br from-medTeal-900 to-slate-900 text-white p-6 flex flex-col justify-between min-h-[260px]">
+                  <div class="text-xs text-emerald-300 font-bold">✓ Attendance Marked • 148 Aspirants Online</div>
+                  <div class="my-auto text-center space-y-2">
+                    <div class="w-16 h-16 rounded-full bg-white/15 flex items-center justify-center text-3xl mx-auto">👨‍⚕️</div>
+                    <h4 class="font-extrabold text-base">Hospital Organizational Design & Medical Audit</h4>
+                    <p class="text-xs text-teal-200">Interactive Whiteboard & Live Poll Active</p>
+                  </div>
+                  <div class="flex justify-center gap-2">
+                    <button onclick="showToast('Hand raised! Faculty notified.')" class="px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950 font-bold text-xs">✋ Raise Hand</button>
+                    <button onclick="showToast('Live slide snapshot saved!')" class="px-3 py-1.5 rounded-lg bg-white/15 text-white font-bold text-xs">📸 Save Slide</button>
+                  </div>
+                </div>
+                <div class="md:col-span-5 p-4 flex flex-col h-[320px] bg-slate-50">
+                  <div class="text-xs font-extrabold text-slate-700 pb-2 border-b border-slate-200">Live Doubt Chat</div>
+                  <div class="flex-1 overflow-y-auto py-2 space-y-2">
+                    ${state.liveChatMessages.map(m => `
+                      <div class="p-2.5 rounded-xl text-xs ${m.isFaculty ? 'bg-medTeal-50 border border-medTeal-200' : 'bg-white border border-slate-200'}">
+                        <div class="font-bold ${m.isFaculty ? 'text-medTeal-800' : 'text-slate-800'}">${escapeHtml(m.sender)}</div>
+                        <div class="text-slate-700 mt-0.5">${escapeHtml(m.text)}</div>
+                      </div>
+                    `).join("")}
+                  </div>
+                  <form onsubmit="sendLiveChat(event)" class="pt-2 flex gap-1.5">
+                    <input id="live-chat-input" type="text" placeholder="Ask faculty..." class="flex-1 px-3 py-1.5 rounded-lg border border-slate-300 text-xs bg-white" required />
+                    <button type="submit" class="px-3 py-1.5 rounded-lg bg-medTeal-700 text-white text-xs font-bold">Send</button>
+                  </form>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (state.showCheckoutModal) {
+        html += `
+          <div class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+            <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4">
+              <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <div>
+                  <span class="text-[11px] font-bold uppercase text-saffron-600">Health Admin Hub</span>
+                  <h3 class="text-lg font-extrabold text-slate-900">Complete Course Enrolment</h3>
+                </div>
+                <button onclick="closeCheckoutModal()" class="w-8 h-8 rounded-full bg-slate-100 font-bold">✕</button>
+              </div>
+              <div class="bg-medTeal-50 border border-medTeal-200 rounded-2xl p-4 flex items-center justify-between">
+                <div>
+                  <div class="text-xs font-bold text-medTeal-800">MPPSC Assistant Healthcare Manager</div>
+                  <div class="text-[11px] text-slate-600">All 10 Units + 7 Faculty + AI Tutor</div>
+                </div>
+                <div class="text-2xl font-extrabold text-medTeal-900">₹11,000</div>
+              </div>
+              <div class="space-y-2 text-xs">
+                <label class="block font-bold text-slate-700">Select Course Validity</label>
+                ${["6 months", "12 months", "Until the upcoming examination", "12 months + examination extension"].map(v => `
+                  <label class="flex items-center gap-2.5 p-2.5 rounded-xl border cursor-pointer ${state.selectedValidity === v ? 'border-medTeal-700 bg-medTeal-50/50 font-bold' : 'border-slate-200'}">
+                    <input type="radio" name="validity" ${state.selectedValidity === v ? 'checked' : ''} onchange="setValidity('${v}')" />
+                    <span>${v}</span>
+                  </label>
+                `).join("")}
+              </div>
+              <button onclick="confirmSubscription()" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow">
+                Activate Course via Razorpay (₹11,000)
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      return html;
+    }
+
+    // =========================================================================
+    // 9. EVENT HANDLERS
+    // =========================================================================
+    function returnToOverview() {
+      state.appMode = "student";
+      state.showBlueprintSection = true;
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      render();
+    }
+    function dismissBlueprintSection() {
+      state.showBlueprintSection = false;
+      render();
+    }
+    function enterClassroom(tab) {
+      state.appMode = "student";
+      state.activeStudentTab = tab;
+      state.showBlueprintSection = false;
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      render();
+    }
+    function updateDevPref(key, value) {
+      state.devPrefs[key] = value;
+      render();
+    }
+    function handleDevPrefsSubmit(e) {
+      e.preventDefault();
+      const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      state.devPrefs.submittedAt = now;
+      state.selectedValidity = state.devPrefs.validity;
+      showToast("Development preferences saved and applied!");
+      render();
+    }
+    function setLanguage(lang) {
+      state.lang = lang;
+      render();
+    }
+    function setAppMode(mode) {
+      state.appMode = mode;
+      render();
+    }
+    function setStudentTab(tab) {
+      state.activeStudentTab = tab;
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      render();
+    }
+    function setAdminTab(tab) {
+      state.activeAdminTab = tab;
+      render();
+    }
+    function setAdminRole(role) {
+      state.adminRole = role;
+      showToast(`Switched Admin Portal role to ${role}`);
+      render();
+    }
+    function toggleBookmark(subjId) {
+      if (state.bookmarkedSubjects.includes(subjId)) {
+        state.bookmarkedSubjects = state.bookmarkedSubjects.filter(id => id !== subjId);
+        showToast("Removed from bookmarks", "info");
+      } else {
+        state.bookmarkedSubjects.push(subjId);
+        showToast("Subject bookmarked for quick revision!");
+      }
+      render();
+    }
+    function openNotesModal(subjId) {
+      state.selectedSubjectModal = subjId;
+      render();
+    }
+    function closeNotesModal() {
+      state.selectedSubjectModal = null;
+      render();
+    }
+    function savePersonalNote(subjId) {
+      const val = document.getElementById("personal-note-textarea").value;
+      state.personalNotes[subjId] = val;
+      showToast("Personal revision note saved!");
+      closeNotesModal();
+    }
+    function openLiveClassModal() {
+      state.liveClassModalOpen = true;
+      render();
+    }
+    function closeLiveClassModal() {
+      state.liveClassModalOpen = false;
+      render();
+    }
+    function sendLiveChat(e) {
+      e.preventDefault();
+      const input = document.getElementById("live-chat-input");
+      if (!input.value.trim()) return;
+      state.liveChatMessages.push({ sender: "You (Aspirant)", text: input.value.trim(), isFaculty: false });
+      render();
+    }
+    function selectRecordedLecture(id) {
+      const found = RECORDED_LECTURES.find(l => l.id === id);
+      if (found) {
+        state.activeVideo = found;
+        state.isPlayingVideo = true;
+        render();
+      }
+    }
+    function toggleVideoPlay() {
+      state.isPlayingVideo = !state.isPlayingVideo;
+      render();
+    }
+    function setVideoLang(lang) {
+      state.videoLang = lang;
+      render();
+    }
+    function setVideoSpeed(sp) {
+      state.videoSpeed = sp;
+      render();
+    }
+    function toggleNegativeMarking() {
+      state.cbtNegativeMarking = !state.cbtNegativeMarking;
+      render();
+    }
+    function startCbtTest() {
+      state.cbtStarted = true;
+      state.cbtSubmitted = false;
+      state.cbtCurrentQ = 0;
+      state.cbtAnswers = {};
+      state.cbtSecondsLeft = 600;
+      render();
+    }
+    function jumpCbtQ(idx) {
+      state.cbtCurrentQ = idx;
+      render();
+    }
+    function selectCbtOption(qIdx, optIdx) {
+      state.cbtAnswers[qIdx] = optIdx;
+      render();
+    }
+    function submitCbtTest() {
+      state.cbtSubmitted = true;
+      showToast("CBT Mock Test submitted! Detailed bilingual solutions unlocked.");
+      render();
+    }
+    function resetCbtTest() {
+      startCbtTest();
+    }
+    function setAiMode(mode) {
+      state.aiMode = mode;
+      render();
+    }
+    async function sendAiQuickPrompt(text) {
+      await processAiQuery(text);
+    }
+    async function handleAiSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById("ai-prompt-input");
+      const text = input.value.trim();
+      if (!text || state.aiLoading) return;
+      await processAiQuery(text);
+    }
+    async function processAiQuery(text) {
+      state.aiMessages.push({ role: "user", text });
+      state.aiLoading = true;
+      render();
+      scrollAiFeed();
+
+      const reply = await callGeminiAssistant(text, state.aiMode);
+      state.aiMessages.push({ role: "assistant", text: reply });
+      state.aiLoading = false;
+      render();
+      scrollAiFeed();
+    }
+    function scrollAiFeed() {
+      setTimeout(() => {
+        const feed = document.getElementById("ai-chat-feed");
+        if (feed) feed.scrollTop = feed.scrollHeight;
+      }, 50);
+    }
+    function handleNewCommunityPost(e) {
+      e.preventDefault();
+      const title = document.getElementById("comm-title").value.trim();
+      const body = document.getElementById("comm-body").value.trim();
+      if (!title || !body) return;
+      state.communityPosts.unshift({
+        id: Date.now(),
+        author: "You (MPPSC Aspirant)",
+        role: "Enrolled Student",
+        time: "Just now",
+        titleEn: title,
+        titleHi: title,
+        body,
+        likes: 1,
+        replies: []
+      });
+      showToast("Discussion posted to Student Community!");
+      render();
+    }
+    function openCheckoutModal() {
+      state.showCheckoutModal = true;
+      render();
+    }
+    function closeCheckoutModal() {
+      state.showCheckoutModal = false;
+      render();
+    }
+    function setValidity(v) {
+      state.selectedValidity = v;
+      render();
+    }
+    function confirmSubscription() {
+      state.subscriptionActive = true;
+      state.showCheckoutModal = false;
+      showToast(`Subscription confirmed (${state.selectedValidity})!`);
+      render();
+    }
+    function handleAdminContentUpload(e) {
+      e.preventDefault();
+      showToast("Bilingual study material published to Student Portal & AI knowledge base!");
+      e.target.reset();
+    }
+    function handleAdminAddQuestion(e) {
+      e.preventDefault();
+      const qEn = document.getElementById("adm-q-en").value.trim();
+      const qHi = document.getElementById("adm-q-hi").value.trim();
+      const o0 = document.getElementById("adm-opt0").value.trim();
+      const o1 = document.getElementById("adm-opt1").value.trim();
+      const o2 = document.getElementById("adm-opt2").value.trim();
+      const o3 = document.getElementById("adm-opt3").value.trim();
+      state.adminQuestions.push({
+        id: state.adminQuestions.length + 1,
+        subjectEn: "Hospital Administration (Faculty Added)",
+        subjectHi: "अस्पताल प्रशासन (फैकल्टी द्वारा जोड़ा गया)",
+        qEn,
+        qHi,
+        optionsEn: [o0, o1, o2, o3],
+        optionsHi: [o0, o1, o2, o3],
+        correct: 0,
+        expEn: "Added via Admin & Faculty Test Portal.",
+        expHi: "एडमिन एवं फैकल्टी टेस्ट पोर्टल के माध्यम से जोड़ा गया।"
+      });
+      showToast("Question added to Student CBT Mock Test!");
+      render();
+    }
+
+    // =========================================================================
+    // 10. MAIN RENDER ENTRYPOINT
+    // =========================================================================
+    function render() {
+      const root = document.getElementById("app");
+      root.innerHTML = `
+        ${renderTopHeader()}
+        ${state.appMode === "student" ? `${renderCourseBlueprintSection()}${renderStudentLayout()}` : renderAdminLayout()}
+        ${renderSiteFooter()}
+        ${renderModals()}
+      `;
+    }
+
+    window.addEventListener("DOMContentLoaded", render);
+  </script>
+</body>
+</html>
